@@ -49,4 +49,13 @@ public class OrderItem {
   private Double subtotal;
 
   private String specialInstructions; // Catatan khusus untuk item ini
+
+  // Alias untuk compatibility
+  public void setPrice(Double price) {
+    this.pricePerItem = price;
+  }
+
+  public Double getPrice() {
+    return this.pricePerItem;
+  }
 }

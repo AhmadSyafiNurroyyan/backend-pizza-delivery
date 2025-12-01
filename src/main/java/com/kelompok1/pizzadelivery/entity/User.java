@@ -43,10 +43,20 @@ public class User {
   @Column(nullable = false)
   private Boolean active = true;
 
+  @Column(name = "reset_token")
+  private String resetToken;
+
+  @Column(name = "reset_token_expiry")
+  private LocalDateTime resetTokenExpiry;
+
   @CreationTimestamp
   @Column(updatable = false)
   private LocalDateTime createdAt;
 
   @UpdateTimestamp
   private LocalDateTime updatedAt;
+
+  public String getUsername() {
+    return this.email;
+  }
 }

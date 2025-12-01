@@ -34,7 +34,7 @@ public class DriverService {
             .idOutlet(order.getOutlet().getIdOutlet())
             .alamatKirim(order.getAlamatKirim())
             .catatan(order.getCatatan())
-            .metodeBayar(order.getMetodeBayar())
+            .metodeBayar(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : null)
             .build())
         .collect(Collectors.toList());
   }
