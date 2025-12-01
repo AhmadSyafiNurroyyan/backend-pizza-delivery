@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizza Staff Dashboard - Connected</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      [x-cloak] {
+        display: none !important;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-100 text-gray-800"
+    x-data="pizzaApp()"
+    x-init="initData()"
+    x-cloak
+  >
+    <div
+      x-show="!staff.loggedIn"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-orange-600 bg-opacity-95 p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md text-center transform transition-all"
+      >
+        <span class="text-6xl">🍕</span>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Staff Login</h2>
+        <p class="text-gray-400 text-xs mb-6">
+          Masukkan Email Staff (Sesuai Database)
+        </p>
+
+        <div class="space-y-4 text-left">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Email</label
+            >
+            <input
+              type="text"
+              x-model="inputEmail"
+              @keyup.enter="login()"
+              class="w-full p-3 border rounded-lg focus:ring-2 outline-none font-mono text-lg text-center"
+              placeholder="staff@pizza.com"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Password</label
+            >
+            <input
+              type="password"
+              x-model="inputPassword"
+              @keyup.enter="login()"
+              class="w-full p-3 border rounded-lg focus:ring-2 outline-none font-mono text-lg text-center"
+              placeholder="***"
+            />
+          </div>
+
+          <p
+            x-show="loginError"
+            class="text-red-600 text-xs mt-2 font-semibold text-center"
+          >
+            Login Gagal. Cek Email/Password.
+          </p>
+
+          <button
+            @click="login()"
+            class="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold py-3 rounded-xl hover:shadow-xl transition transform active:scale-95 mt-4"
+          >
+            MASUK SISTEM
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div x-show="staff.loggedIn" class="min-h-screen flex flex-col">
+      <header
+        class="bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg sticky top-0 z-40"
+      >
+        <div
+          class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between"
+        >
+          <div class="flex items-center space-x-3">
+            <div
+              class="bg-white text-orange-600 p-2 rounded-full font-bold shadow-sm"
+            >
+              PD
+            </div>
+            <div>
+              <h1 class="text-lg font-bold">Pizza Delivery</h1>
+              <p class="text-xs text-orange-100 opacity-90">
+                Petugas:
+                <span x-text="staff.name" class="font-bold underline"></span>
+              </p>
+            </div>
+          </div>
+
+          <nav class="flex space-x-2 bg-white/20 p-1 rounded-lg">
+            <button
+              @click="currentTab = 'orders'; fetchOrders()"
+              :class="currentTab === 'orders' ? 'bg-white text-orange-600 shadow-sm' : 'text-white hover:bg-white/10'"
+              class="px-4 py-2 rounded-md font-medium text-sm"
+            >
+              🔥 Pesanan Aktif
+            </button>
+            <button
+              @click="currentTab = 'dashboard'"
+              :class="currentTab === 'dashboard' ? 'bg-white text-orange-600 shadow-sm' : 'text-white hover:bg-white/10'"
+              class="px-4 py-2 rounded-md font-medium text-sm"
+            >
+              📊 Refresh Data
+            </button>
+          </nav>
+
+          <button
+            @click="logout()"
+            class="text-xs bg-red-800 hover:bg-red-900 py-2 px-4 rounded text-white border border-red-700"
+          >
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <div x-show="currentTab === 'orders'">
+          <div class="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
+            <button
+              @click="setOrderFilter('all')"
+              :class="currentOrderFilter === 'all' ? 'bg-gray-800 text-white' : 'bg-white text-gray-600'"
+              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
+            >
+              Semua
+            </button>
+            <button
+              @click="setOrderFilter('PENDING')"
+              :class="currentOrderFilter === 'PENDING' ? 'bg-orange-500 text-white' : 'bg-white text-gray-600'"
+              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
+            >
+              Menunggu
+            </button>
+            <button
+              @click="setOrderFilter('DIPROSES')"
+              :class="currentOrderFilter === 'DIPROSES' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600'"
+              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
+            >
+              Diproses
+            </button>
+            <button
+              @click="setOrderFilter('SIAP_DIANTAR')"
+              :class="currentOrderFilter === 'SIAP_DIANTAR' ? 'bg-green-600 text-white' : 'bg-white text-gray-600'"
+              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
+            >
+              Siap Diantar
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <template x-for="order in filteredActiveOrders" :key="order.id">
+              <div
+                class="bg-white rounded-2xl shadow-md border border-gray-100 flex flex-col sm:flex-row items-start p-4 hover:shadow-lg transition"
+              >
+                <img
+                  src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=200&q=80"
+                  class="w-full sm:w-28 sm:h-28 rounded-lg object-cover bg-gray-200 mb-4 sm:mb-0 sm:mr-6 shrink-0 border border-gray-100"
+                />
+
+                <div class="flex-1 w-full min-w-0">
+                  <div class="flex justify-between items-start mb-2">
+                    <div>
+                      <div class="flex items-center flex-wrap gap-2 mb-1">
+                        <div
+                          class="font-mono font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded text-sm"
+                          x-text="'#' + order.id"
+                        ></div>
+                        <span
+                          class="text-xs px-2 py-1 rounded font-bold uppercase tracking-wide"
+                          :class="getBadgeClass(order.status)"
+                          x-text="getStatusLabel(order.status)"
+                        ></span>
+                      </div>
+                      <p
+                        class="text-sm font-bold text-gray-800"
+                        x-text="order.customer"
+                      ></p>
+                      <p
+                        class="text-xs text-gray-400 font-medium"
+                        x-text="order.address"
+                      ></p>
+                    </div>
+                    <div class="text-right">
+                      <div
+                        class="text-lg font-bold text-gray-900"
+                        x-text="formatRupiah(order.total)"
+                      ></div>
+                      <span
+                        class="text-xs font-bold px-2 py-1 rounded uppercase bg-emerald-100 text-emerald-700"
+                        x-text="order.paymentType"
+                      ></span>
+                    </div>
+                  </div>
+
+                  <div
+                    class="text-sm text-gray-600 mb-4 bg-gray-50 p-3 rounded-lg border border-gray-100"
+                  >
+                    <p class="font-medium">Catatan / Menu:</p>
+                    <p x-text="order.notes || 'Tidak ada catatan'"></p>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <div class="w-full sm:w-auto flex gap-2 ml-auto">
+                      <button
+                        @click="openModal(order)"
+                        class="py-2 px-6 rounded-xl font-bold text-white shadow-md transition transform active:scale-95"
+                        :class="getButtonColor(order.status)"
+                      >
+                        <span x-text="getButtonText(order.status)"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <div
+              x-show="filteredActiveOrders.length === 0"
+              class="py-20 text-center text-gray-400 flex flex-col items-center"
+            >
+              <span class="text-5xl mb-4">📭</span>
+              <span class="font-medium">Tidak ada pesanan di status ini.</span>
+              <button
+                @click="fetchOrders()"
+                class="mt-4 text-orange-500 underline text-sm"
+              >
+                Refresh Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div x-show="currentTab === 'dashboard'" class="text-center py-10">
+          <h2 class="text-2xl font-bold text-gray-700">Dashboard Statistik</h2>
+          <p class="text-gray-500">
+            Fitur ini akan mengambil data real-time dari API Backend.
+          </p>
+          <button
+            @click="fetchOrders()"
+            class="mt-4 bg-orange-500 text-white px-4 py-2 rounded"
+          >
+            Refresh Data API
+          </button>
+        </div>
+      </main>
+
+      <div
+        x-show="modalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm p-4"
+        x-cloak
+      >
+        <div
+          @click.away="modalOpen = false"
+          class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+        >
+          <div class="p-6">
+            <h3 class="font-bold text-xl mb-2">Update Status Pesanan</h3>
+            <p class="text-gray-500 text-sm mb-6">
+              Ubah status pesanan
+              <span
+                class="font-mono font-bold"
+                x-text="'#'+selectedOrder?.id"
+              ></span
+              >?
+            </p>
+
+            <div class="space-y-3">
+              <template x-if="selectedOrder?.status === 'PENDING'">
+                <button
+                  @click="updateStatusApi('DIPROSES')"
+                  class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg"
+                >
+                  TERIMA & MASAK 🍳
+                </button>
+              </template>
+              <template x-if="selectedOrder?.status === 'DIPROSES'">
+                <button
+                  @click="updateStatusApi('SIAP_DIANTAR')"
+                  class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-lg"
+                >
+                  MAKANAN SIAP (PANGGIL DRIVER) 🛵
+                </button>
+              </template>
+              <button
+                @click="modalOpen = false"
+                class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 rounded-xl mt-2"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function pizzaApp() {
+        return {
+          currentTab: "orders",
+          currentOrderFilter: "all",
+          modalOpen: false,
+          selectedOrder: null,
+          loginError: false,
+
+          inputEmail: "",
+          inputPassword: "",
+          staff: { id: "", name: "", loggedIn: false },
+
+          orders: [],
+
+          initData() {
+            const savedStaff = localStorage.getItem("staff_session");
+            if (savedStaff) {
+              this.staff = JSON.parse(savedStaff);
+              this.fetchOrders();
+            }
+          },
+          async login() {
+            try {
+              const response = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  email: this.inputEmail,
+                  password: this.inputPassword,
+                }),
+              });
+
+              if (response.ok) {
+                const userData = await response.json();
+                if (userData.role === "STAFF" || userData.role === "staff") {
+                  // Sesuaikan enum
+                  this.staff = {
+                    id: userData.idAkun,
+                    name: userData.nama,
+                    loggedIn: true,
+                  };
+                  localStorage.setItem(
+                    "staff_session",
+                    JSON.stringify(this.staff)
+                  );
+                  this.fetchOrders();
+                  this.loginError = false;
+                } else {
+                  alert("Anda bukan Staff!");
+                }
+              } else {
+                this.loginError = true;
+              }
+            } catch (error) {
+              console.error("Error Login:", error);
+              this.loginError = true;
+            }
+          },
+
+          logout() {
+            this.staff.loggedIn = false;
+            localStorage.removeItem("staff_session");
+            this.orders = [];
+          },
+
+          async fetchOrders() {
+            if (!this.staff.loggedIn) return;
+            try {
+              const resPending = await fetch("/api/orders/staff/pending");
+              const dataPending = await resPending.json();
+
+              this.orders = dataPending.map((o) => ({
+                id: o.idPesanan,
+                customer: o.pelanggan ? o.pelanggan.nama : "Guest",
+                address: o.alamatKirim,
+                paymentType: o.metodeBayar,
+                total: o.totalHarga,
+                status: o.statusPesanan,
+                notes: o.catatan,
+                date: o.tanggalPesan,
+              }));
+            } catch (error) {
+              console.error("Gagal ambil data pesanan:", error);
+            }
+          },
+
+          async updateStatusApi(newStatus) {
+            if (!this.selectedOrder) return;
+
+            try {
+              const url = `/api/orders/${this.selectedOrder.id}/status/staff?status=${newStatus}`;
+
+              const response = await fetch(url, { method: "PUT" });
+
+              if (response.ok) {
+                this.selectedOrder.status = newStatus;
+                const index = this.orders.findIndex(
+                  (o) => o.id === this.selectedOrder.id
+                );
+                if (index !== -1) {
+                  this.orders[index].status = newStatus;
+                }
+                this.modalOpen = false;
+
+                setTimeout(() => this.fetchOrders(), 500);
+              } else {
+                alert("Gagal update status di server");
+              }
+            } catch (error) {
+              console.error("Error update:", error);
+              alert("Terjadi kesalahan koneksi");
+            }
+          },
+
+          setOrderFilter(filter) {
+            this.currentOrderFilter = filter;
+          },
+
+          get filteredActiveOrders() {
+            if (this.currentOrderFilter === "all") return this.orders;
+            return this.orders.filter(
+              (o) => o.status === this.currentOrderFilter
+            );
+          },
+
+          getBadgeClass(status) {
+            const classes = {
+              PENDING: "bg-orange-100 text-orange-700",
+              DIPROSES: "bg-blue-100 text-blue-700",
+              SIAP_DIANTAR: "bg-green-100 text-green-700",
+            };
+            return classes[status] || "bg-gray-100";
+          },
+
+          getButtonColor(status) {
+            const colors = {
+              PENDING: "bg-orange-500 hover:bg-orange-600",
+              DIPROSES: "bg-blue-600 hover:bg-blue-700",
+              SIAP_DIANTAR: "bg-green-600 hover:bg-green-700",
+            };
+            return colors[status] || "bg-gray-400";
+          },
+
+          getButtonText(status) {
+            const texts = {
+              PENDING: "TERIMA",
+              DIPROSES: "UPDATE",
+              SIAP_DIANTAR: "DRIVER MENJEMPUT",
+            };
+            return texts[status] || "Detail";
+          },
+
+          getStatusLabel(status) {
+            const labels = {
+              PENDING: "Pesanan Baru",
+              DIPROSES: "Sedang Dimasak",
+              SIAP_DIANTAR: "Siap Diantar",
+            };
+            return labels[status] || status;
+          },
+
+          formatRupiah(number) {
+            return new Intl.NumberFormat("id-ID", {
+              style: "currency",
+              currency: "IDR",
+              minimumFractionDigits: 0,
+            }).format(number);
+          },
+
+          openModal(order) {
+            this.selectedOrder = order;
+            this.modalOpen = true;
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
