@@ -1,0 +1,62 @@
+package com.kelompok1.pizzadelivery.controller;
+
+import com.kelompok1.pizzadelivery.dto.request.CompleteDeliveryRequest;
+import com.kelompok1.pizzadelivery.dto.response.ApiResponseV2;
+import com.kelompok1.pizzadelivery.dto.response.CompleteDeliveryResponse;
+import com.kelompok1.pizzadelivery.dto.response.DeliveryTaskResponse;
+import com.kelompok1.pizzadelivery.dto.response.PickupResponse;
+import com.kelompok1.pizzadelivery.service.DriverService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/orders")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
+public class DriverController {
+
+  private final DriverService driverService;
+
+  @GetMapping("/delivery")
+  public ResponseEntity<ApiResponseV2<List<DeliveryTaskResponse>>> getDeliveryTasks() {
+    try {
+      List<DeliveryTaskResponse> tasks = driverService.getDeliveryTasks();
+      return ResponseEntity.ok(ApiResponseV2.sukses("Berhasil mendapatkan tugas pengiriman", tasks));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal mendapatkan tugas pengiriman: " + e.getMessage()));
+    }
+  }
+
+  @PatchMapping("/{idPesanan}/pickup")
+  public ResponseEntity<ApiResponseV2<PickupResponse>> pickupOrder(
+      @PathVariable Long idPesanan,
+      Authentication authentication) {
+    try {
+      String email = authentication.getName();
+      PickupResponse response = driverService.pickupOrder(idPesanan, email);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Pesanan berhasil diambil", response));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal mengambil pesanan: " + e.getMessage()));
+    }
+  }
+
+  @PatchMapping("/{idPesanan}/complete")
+  public ResponseEntity<ApiResponseV2<CompleteDeliveryResponse>> completeDelivery(
+      @PathVariable Long idPesanan,
+      @Valid @RequestBody CompleteDeliveryRequest request) {
+    try {
+      CompleteDeliveryResponse response = driverService.completeDelivery(idPesanan, request);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Pengiriman berhasil diselesaikan", response));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal menyelesaikan pengiriman: " + e.getMessage()));
+    }
+  }
+}
