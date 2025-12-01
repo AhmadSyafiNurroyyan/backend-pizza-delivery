@@ -5,6 +5,7 @@ import com.kelompok1.pizzadelivery.dto.response.ApiResponseV2;
 import com.kelompok1.pizzadelivery.dto.response.CompleteDeliveryResponse;
 import com.kelompok1.pizzadelivery.dto.response.DeliveryTaskResponse;
 import com.kelompok1.pizzadelivery.dto.response.PickupResponse;
+import com.kelompok1.pizzadelivery.dto.response.OrderListResponse;
 import com.kelompok1.pizzadelivery.service.DriverService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,69 @@ import java.util.List;
 public class DriverController {
 
   private final DriverService driverService;
+
+  // ===== ENDPOINT UNTUK UI FLUTTER DRIVER =====
+
+  // GET AVAILABLE ORDERS (status SIAP_DIANTAR)
+  @GetMapping("/driver/available")
+  public ResponseEntity<List<OrderListResponse>> getAvailableOrders(@RequestParam(required = false) String outletId) {
+    try {
+      List<OrderListResponse> orders = driverService.getAvailableOrders(outletId);
+      return ResponseEntity.ok(orders);
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  // GET ACTIVE DELIVERIES (status DALAM_PERJALANAN untuk driver ini)
+  @GetMapping("/driver/active")
+  public ResponseEntity<List<OrderListResponse>> getActiveDeliveries(@RequestParam Long driverId) {
+    try {
+      List<OrderListResponse> orders = driverService.getActiveDeliveries(driverId);
+      return ResponseEntity.ok(orders);
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  // GET DELIVERY HISTORY (status SELESAI untuk driver ini)
+  @GetMapping("/driver/history")
+  public ResponseEntity<List<OrderListResponse>> getDeliveryHistory(@RequestParam Long driverId) {
+    try {
+      List<OrderListResponse> orders = driverService.getDeliveryHistory(driverId);
+      return ResponseEntity.ok(orders);
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  // ACCEPT ORDER (assign driver + update status ke DALAM_PERJALANAN)
+  @PutMapping("/driver/{orderId}/accept")
+  public ResponseEntity<ApiResponseV2<OrderListResponse>> acceptOrder(
+      @PathVariable Long orderId,
+      @RequestParam Long driverId) {
+    try {
+      OrderListResponse response = driverService.acceptOrder(orderId, driverId);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Pesanan berhasil diterima", response));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal menerima pesanan: " + e.getMessage()));
+    }
+  }
+
+  // COMPLETE DELIVERY (update status ke SELESAI)
+  @PutMapping("/driver/{orderId}/complete")
+  public ResponseEntity<ApiResponseV2<OrderListResponse>> completeDeliveryDriver(@PathVariable Long orderId) {
+    try {
+      OrderListResponse response = driverService.completeDeliveryDriver(orderId);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Pesanan berhasil diselesaikan", response));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal menyelesaikan pesanan: " + e.getMessage()));
+    }
+  }
+
+  // ===== ENDPOINT LAMA (backward compatibility) =====
 
   @GetMapping("/delivery")
   public ResponseEntity<ApiResponseV2<List<DeliveryTaskResponse>>> getDeliveryTasks() {

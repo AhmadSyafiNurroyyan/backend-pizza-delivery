@@ -29,6 +29,20 @@ public class AuthControllerV2 {
     }
   }
 
+  // LOGIN UNTUK STAFF (menggunakan username, bukan email)
+  @PostMapping("/auth/login")
+  public ResponseEntity<ApiResponseV2<LoginResponse>> staffLogin(@Valid @RequestBody LoginRequestV2 request) {
+    try {
+      // UI Staff kirim 'username' di field email
+      String token = authService.loginWithUsername(request);
+      LoginResponse userInfo = authService.getUserInfoByUsername(request.getEmail()); // email field = username
+      return ResponseEntity.ok(ApiResponseV2.suksesWithToken("Login berhasil", userInfo, token));
+    } catch (Exception e) {
+      return ResponseEntity.status(401)
+          .body(ApiResponseV2.gagal("Login gagal: " + e.getMessage()));
+    }
+  }
+
   @PostMapping("/register")
   public ResponseEntity<ApiResponseV2<Void>> register(@Valid @RequestBody RegisterRequestV2 request) {
     try {

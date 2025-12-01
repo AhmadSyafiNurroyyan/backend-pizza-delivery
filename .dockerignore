@@ -1,0 +1,12 @@
+target/
+!target/pizzadelivery.jar
+.mvn/
+mvnw
+mvnw.cmd
+.env
+.env.local
+*.log
+.DS_Store
+.idea/
+*.iml
+.vscode/

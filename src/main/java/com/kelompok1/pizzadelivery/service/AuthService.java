@@ -101,4 +101,35 @@ public class AuthService {
 
     userRepository.save(user);
   }
+
+  // LOGIN DENGAN USERNAME (untuk Staff UI)
+  @Transactional
+  public String loginWithUsername(LoginRequestV2 request) {
+    // Field email di request sebenarnya isinya username
+    String username = request.getEmail();
+
+    // Cari user berdasarkan email atau no_hp (kita anggap username bisa email atau
+    // phone)
+    User user = userRepository.findByEmail(username)
+        .orElseThrow(() -> new RuntimeException("Username tidak ditemukan"));
+
+    // Authenticate
+    Authentication authentication = authenticationManager.authenticate(
+        new UsernamePasswordAuthenticationToken(user.getEmail(), request.getPassword()));
+
+    return jwtTokenProvider.generateToken(authentication);
+  }
+
+  public LoginResponse getUserInfoByUsername(String username) {
+    // Cari berdasarkan email atau phone
+    User user = userRepository.findByEmail(username)
+        .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
+
+    return LoginResponse.builder()
+        .idAkun(user.getIdAkun())
+        .nama(user.getNama())
+        .email(user.getEmail())
+        .role(user.getRole().name())
+        .build();
+  }
 }

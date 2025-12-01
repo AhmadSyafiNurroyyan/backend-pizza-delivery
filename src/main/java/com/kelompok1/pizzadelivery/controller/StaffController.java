@@ -31,6 +31,31 @@ public class StaffController {
     }
   }
 
+  // ENDPOINT UNTUK UI STAFF (GET dengan detail items)
+  @GetMapping("/staff/pending")
+  public ResponseEntity<List<OrderListResponse>> getStaffPendingOrders() {
+    try {
+      List<OrderListResponse> orders = staffService.getActiveOrdersWithItems();
+      return ResponseEntity.ok(orders);
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  // UPDATE STATUS UNTUK UI STAFF (PUT dengan query param)
+  @PutMapping("/{idPesanan}/status/staff")
+  public ResponseEntity<ApiResponseV2<OrderStatusResponse>> updateOrderStatusStaff(
+      @PathVariable Long idPesanan,
+      @RequestParam String status) {
+    try {
+      OrderStatusResponse response = staffService.updateOrderStatusByString(idPesanan, status);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Status pesanan berhasil diupdate", response));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal update status pesanan: " + e.getMessage()));
+    }
+  }
+
   @PatchMapping("/{idPesanan}/status")
   public ResponseEntity<ApiResponseV2<OrderStatusResponse>> updateOrderStatus(
       @PathVariable Long idPesanan,

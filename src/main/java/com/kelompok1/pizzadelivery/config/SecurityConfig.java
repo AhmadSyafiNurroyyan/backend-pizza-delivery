@@ -16,6 +16,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -47,16 +48,22 @@ public class SecurityConfig {
   }
 
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+  public SecurityFilterChain filterChain(HttpSecurity http, CorsConfigurationSource corsConfigurationSource)
+      throws Exception {
     http
         .csrf(csrf -> csrf.disable())
-        .cors(cors -> cors.disable())
+        .cors(cors -> cors.configurationSource(corsConfigurationSource))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/", "/api/auth/**", "/actuator/health").permitAll()
+            // Public endpoints
+            .requestMatchers("/", "/api/auth/**", "/api/login", "/actuator/health", "/health").permitAll()
+            // Staff UI endpoints (temporary public untuk testing)
+            .requestMatchers("/api/orders/staff/**", "/api/orders/*/status/staff").permitAll()
+            // Driver UI endpoints (temporary public untuk testing)
+            .requestMatchers("/api/orders/driver/**").permitAll()
+            // Role-based endpoints
             .requestMatchers("/api/user/**").hasRole("USER")
             .requestMatchers("/api/staff/**").hasRole("STAFF")
-            .requestMatchers("/api/driver/**").hasRole("DRIVER")
             .anyRequest().authenticated())
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

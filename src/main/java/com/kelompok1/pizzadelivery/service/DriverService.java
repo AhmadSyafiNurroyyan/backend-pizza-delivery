@@ -4,6 +4,7 @@ import com.kelompok1.pizzadelivery.dto.request.CompleteDeliveryRequest;
 import com.kelompok1.pizzadelivery.dto.response.CompleteDeliveryResponse;
 import com.kelompok1.pizzadelivery.dto.response.DeliveryTaskResponse;
 import com.kelompok1.pizzadelivery.dto.response.PickupResponse;
+import com.kelompok1.pizzadelivery.dto.response.OrderListResponse;
 import com.kelompok1.pizzadelivery.entity.Order;
 import com.kelompok1.pizzadelivery.entity.User;
 import com.kelompok1.pizzadelivery.enums.OrderStatus;
@@ -82,5 +83,121 @@ public class DriverService {
         .statusPesanan(savedOrder.getStatusPesanan().name())
         .waktuSelesai(savedOrder.getWaktuSelesai())
         .build();
+  }
+
+  // ===== METHOD UNTUK UI FLUTTER DRIVER =====
+
+  // GET AVAILABLE ORDERS (status SIAP_DIANTAR)
+  public List<OrderListResponse> getAvailableOrders(String outletId) {
+    List<Order> orders = orderRepository.findAll().stream()
+        .filter(o -> o.getStatusPesanan() == OrderStatus.SIAP_DIANTAR)
+        .filter(o -> outletId == null || o.getOutlet().getIdOutlet().toString().equals(outletId))
+        .toList();
+
+    return orders.stream()
+        .map(this::mapToOrderListResponse)
+        .collect(Collectors.toList());
+  }
+
+  // GET ACTIVE DELIVERIES (status DALAM_PERJALANAN untuk driver tertentu)
+  public List<OrderListResponse> getActiveDeliveries(Long driverId) {
+    List<Order> orders = orderRepository.findAll().stream()
+        .filter(o -> o.getStatusPesanan() == OrderStatus.DALAM_PERJALANAN)
+        .filter(o -> o.getDriver() != null && o.getDriver().getIdAkun().equals(driverId))
+        .toList();
+
+    return orders.stream()
+        .map(this::mapToOrderListResponse)
+        .collect(Collectors.toList());
+  }
+
+  // GET DELIVERY HISTORY (status SELESAI untuk driver tertentu)
+  public List<OrderListResponse> getDeliveryHistory(Long driverId) {
+    List<Order> orders = orderRepository.findAll().stream()
+        .filter(o -> o.getStatusPesanan() == OrderStatus.SELESAI || o.getStatusPesanan() == OrderStatus.COMPLETED)
+        .filter(o -> o.getDriver() != null && o.getDriver().getIdAkun().equals(driverId))
+        .toList();
+
+    return orders.stream()
+        .map(this::mapToOrderListResponse)
+        .collect(Collectors.toList());
+  }
+
+  // ACCEPT ORDER (assign driver + update status ke DALAM_PERJALANAN)
+  @Transactional
+  public OrderListResponse acceptOrder(Long orderId, Long driverId) {
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new RuntimeException("Pesanan tidak ditemukan"));
+
+    User driver = userRepository.findById(driverId)
+        .orElseThrow(() -> new RuntimeException("Driver tidak ditemukan"));
+
+    if (order.getStatusPesanan() != OrderStatus.SIAP_DIANTAR) {
+      throw new RuntimeException("Pesanan tidak tersedia untuk diambil");
+    }
+
+    order.setDriver(driver);
+    order.setStatusPesanan(OrderStatus.DALAM_PERJALANAN);
+    Order savedOrder = orderRepository.save(order);
+
+    return mapToOrderListResponse(savedOrder);
+  }
+
+  // COMPLETE DELIVERY (update status ke SELESAI)
+  @Transactional
+  public OrderListResponse completeDeliveryDriver(Long orderId) {
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new RuntimeException("Pesanan tidak ditemukan"));
+
+    if (order.getStatusPesanan() != OrderStatus.DALAM_PERJALANAN) {
+      throw new RuntimeException("Pesanan tidak dalam perjalanan");
+    }
+
+    order.setStatusPesanan(OrderStatus.SELESAI);
+    order.setWaktuSelesai(LocalDateTime.now());
+    order.setOpsiUlasan(true);
+    Order savedOrder = orderRepository.save(order);
+
+    return mapToOrderListResponse(savedOrder);
+  }
+
+  // HELPER METHOD - Map Order ke OrderListResponse
+  private OrderListResponse mapToOrderListResponse(Order order) {
+    OrderListResponse response = new OrderListResponse();
+    response.setId(order.getIdPesanan());
+    response.setIdPesanan(order.getIdPesanan());
+    response.setCustomer(order.getUser().getNama());
+    response.setCustomerName(order.getUser().getNama());
+    response.setNamaPelanggan(order.getUser().getNama());
+    response.setTotal(order.getTotalHarga());
+    response.setTotalAmount(order.getTotalHarga());
+    response.setTotalHarga(order.getTotalHarga());
+    response.setStatus(order.getStatusPesanan().name());
+    response.setStatusPesanan(order.getStatusPesanan().name());
+    response.setPaymentMethod(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "CASH");
+    response.setPaymentType(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "TUNAI");
+    response.setAlamatKirim(order.getAlamatKirim());
+
+    // Map order items
+    List<OrderListResponse.OrderItemDTO> items = order.getOrderItems().stream()
+        .map(item -> {
+          OrderListResponse.OrderItemDTO dto = new OrderListResponse.OrderItemDTO();
+          dto.setId(item.getId());
+          dto.setMenuName(item.getPizza().getNamaMenu());
+          dto.setMenu_name(item.getPizza().getNamaMenu());
+          dto.setQuantity(item.getQuantity());
+          dto.setSize(item.getSize() != null ? item.getSize().getName() : "Medium");
+          dto.setCrustType(item.getCrust() != null ? item.getCrust().getName() : "Regular");
+          dto.setCrust_type(item.getCrust() != null ? item.getCrust().getName() : "Regular");
+          dto.setSpecialNotes(item.getSpecialInstructions());
+          dto.setSpecial_notes(item.getSpecialInstructions());
+          dto.setImageUrl(item.getPizza().getGambar());
+          dto.setImage_url(item.getPizza().getGambar());
+          return dto;
+        })
+        .toList();
+
+    response.setItems(items);
+    return response;
   }
 }
