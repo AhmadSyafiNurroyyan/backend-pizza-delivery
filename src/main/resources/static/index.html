@@ -49,21 +49,19 @@
             </svg>
         </div>
         <h2 class="text-2xl font-bold text-gray-800 mb-1">Staff Access</h2>
-        <p class="text-gray-400 text-xs mb-6">Kelola pesanan outlet kamu di sini</p>
+        <p class="text-gray-400 text-xs mb-6">Login menggunakan Username Outlet</p>
 
         <form @submit.prevent="login()" class="space-y-4 text-left">
           <div>
-            <label class="text-xs font-bold text-gray-500 uppercase ml-1">Username / Email</label>
-            <input type="text" x-model="inputEmail" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" placeholder="staff.dinoyo1">
+            <label class="text-xs font-bold text-gray-500 uppercase ml-1">Username</label>
+            <input type="text" x-model="inputUsername" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" placeholder="Contoh: staff.dinoyo1">
           </div>
           <div>
             <label class="text-xs font-bold text-gray-500 uppercase ml-1">Password</label>
             <input type="password" x-model="inputPassword" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" placeholder="••••••">
           </div>
 
-          <p x-show="loginError" class="text-red-500 text-xs text-center font-medium bg-red-50 p-2 rounded-lg">
-            Login Gagal. Periksa kembali data Anda.
-          </p>
+          <p x-show="loginError" class="text-red-500 text-xs text-center font-medium bg-red-50 p-2 rounded-lg" x-text="errorMessage"></p>
 
           <button type="submit" class="w-full bg-primary hover:bg-orange-700 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-95 flex justify-center items-center gap-2">
             <span x-show="!isLoading">MASUK</span>
@@ -191,7 +189,9 @@
           currentOrderFilter: "all",
           isLoading: false,
           loginError: false,
-          inputEmail: "",
+          errorMessage: "Login Gagal. Periksa data Anda.",
+          
+          inputUsername: "", // PERBAIKAN 2: Variable disesuaikan jadi Username
           inputPassword: "",
           
           staff: { id: "", name: "", loggedIn: false },
@@ -202,42 +202,52 @@
             if (savedStaff) {
               this.staff = JSON.parse(savedStaff);
               this.fetchOrders();
-              // Auto refresh setiap 30 detik
               setInterval(() => { if(this.staff.loggedIn) this.fetchOrders() }, 30000);
             }
           },
 
-          // 1. LOGIN (Hit ke API Backend Teman)
+          // 1. LOGIN (Hit ke API Backend)
           async login() {
             this.isLoading = true;
             this.loginError = false;
+            
+            // PERBAIKAN 3: Payload JSON mengirim 'username'
+            const payload = {
+                username: this.inputUsername, 
+                password: this.inputPassword
+            };
+
+            console.log("Mencoba Login dengan:", payload); // Debugging: Cek Console Browser (F12)
+
             try {
-              // Sesuaikan URL ini jika controller temanmu beda path
+              // URL Backend Login (Pastikan Controller backend mengarah ke sini)
               const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  username: this.inputEmail, // Pastikan backend terima 'username' atau 'email'
-                  password: this.inputPassword,
-                }),
+                body: JSON.stringify(payload),
               });
+
+              console.log("Response Status:", response.status); // Debugging
 
               if (response.ok) {
                 const userData = await response.json();
-                // Simpan data staff
+                console.log("Login Sukses:", userData);
+
                 this.staff = {
-                    id: userData.id || userData.idStaff, // Sesuaikan dengan response JSON backend
-                    name: userData.fullName || userData.nama,
+                    id: userData.id || userData.idStaff,
+                    name: userData.fullName || userData.nama || userData.username, // Fallback nama
                     loggedIn: true,
                 };
                 localStorage.setItem("staff_session", JSON.stringify(this.staff));
                 this.fetchOrders();
               } else {
                 this.loginError = true;
+                this.errorMessage = "Login Gagal. Status: " + response.status;
               }
             } catch (error) {
               console.error("Login Error:", error);
               this.loginError = true;
+              this.errorMessage = "Gagal terhubung ke Server.";
             } finally {
                 this.isLoading = false;
             }
@@ -247,27 +257,26 @@
             this.staff.loggedIn = false;
             localStorage.removeItem("staff_session");
             this.orders = [];
-            this.inputEmail = "";
+            this.inputUsername = "";
             this.inputPassword = "";
           },
 
           // 2. AMBIL DATA PESANAN
           async fetchOrders() {
             if (!this.staff.loggedIn) return;
-            this.isLoading = true;
+            // this.isLoading = true; // Optional: Jangan loading full screen saat refresh background
             try {
-              // Endpoint untuk mengambil pesanan staff (biasanya pending/active)
               const response = await fetch("/api/orders/staff/pending"); 
               if(response.ok) {
                   const data = await response.json();
-                  // Mapping data backend ke format UI
+                  console.log("Data Pesanan:", data); // Debugging
+                  
                   this.orders = data.map((o) => ({
                     id: o.id || o.idPesanan,
                     customer: o.customerName || o.namaPelanggan || 'Pelanggan',
                     total: o.totalAmount || o.totalHarga,
                     status: o.status || 'PENDING',
                     paymentType: o.paymentMethod || 'TUNAI',
-                    // Pastikan backend mengirim list items, jika tidak kosongkan []
                     items: o.items || [] 
                   }));
               }
@@ -278,34 +287,28 @@
             }
           },
 
-          // 3. UPDATE STATUS (Terima/Masak/Selesai)
+          // 3. UPDATE STATUS
           async updateStatusApi(order, newStatus) {
-            if (!newStatus) return; // Jika status sudah final
+            if (!newStatus) return;
             
-            // Optimistic UI Update (Update tampilan dulu biar cepat)
             const oldStatus = order.status;
-            order.status = newStatus;
+            order.status = newStatus; // Optimistic Update
 
             try {
               const url = `/api/orders/${order.id}/status/staff?status=${newStatus}`;
-              const response = await fetch(url, { method: "PUT" }); // Atau POST tergantung backend
+              const response = await fetch(url, { method: "PUT" });
 
-              if (!response.ok) {
-                throw new Error("Gagal update");
-              }
-              // Refresh data asli dari server
+              if (!response.ok) throw new Error("Gagal update");
+              
               setTimeout(() => this.fetchOrders(), 500);
             } catch (error) {
-              alert("Gagal mengupdate status. Periksa koneksi.");
-              order.status = oldStatus; // Rollback jika gagal
+              alert("Gagal mengupdate status.");
+              order.status = oldStatus;
             }
           },
 
           // --- HELPER FUNCTIONS ---
-
-          setOrderFilter(filter) {
-            this.currentOrderFilter = filter;
-          },
+          setOrderFilter(filter) { this.currentOrderFilter = filter; },
 
           get filteredActiveOrders() {
             if (this.currentOrderFilter === "all") return this.orders;
@@ -316,7 +319,7 @@
               const map = {
                   'PENDING': 'DIPROSES',
                   'DIPROSES': 'SIAP_DIANTAR',
-                  'SIAP_DIANTAR': 'COMPLETED' // Atau null jika driver yang handle
+                  'SIAP_DIANTAR': 'COMPLETED'
               };
               return map[currentStatus];
           },
@@ -365,7 +368,6 @@
             }).format(number);
           },
           
-          // Gambar dummy cantik jika item tidak ada gambar
           getPizzaImage(menuName) {
               if(!menuName) return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200';
               const name = menuName.toLowerCase();
