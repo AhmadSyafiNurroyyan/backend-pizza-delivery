@@ -3,339 +3,198 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pizza Staff Dashboard - Connected</title>
+    <title>Staff Dashboard - Pizza Delivery</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
-    ></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
 
     <style>
-      body {
-        font-family: "Inter", sans-serif;
+      body { font-family: "Poppins", sans-serif; }
+      [x-cloak] { display: none !important; }
+      
+      /* Animasi Loading */
+      .loader {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #EA5A3C;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
       }
-      [x-cloak] {
-        display: none !important;
-      }
-      ::-webkit-scrollbar {
-        width: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #f1f1f1;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 4px;
-      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#EA5A3C', // Warna Orange Mobile App
+                        secondary: '#EFBF63', // Warna Kuning Mobile App
+                    }
+                }
+            }
+        }
+    </script>
   </head>
-  <body
-    class="bg-gray-100 text-gray-800"
-    x-data="pizzaApp()"
-    x-init="initData()"
-    x-cloak
-  >
-    <div
-      x-show="!staff.loggedIn"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-orange-600 bg-opacity-95 p-4"
-    >
-      <div
-        class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md text-center transform transition-all"
-      >
-        <span class="text-6xl">🍕</span>
-        <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Staff Login</h2>
-        <p class="text-gray-400 text-xs mb-6">
-          Masukkan Email Staff (Sesuai Database)
-        </p>
+  
+  <body class="bg-gray-50 text-gray-800" x-data="pizzaApp()" x-init="initData()" x-cloak>
 
-        <div class="space-y-4 text-left">
+    <div x-show="!staff.loggedIn" class="fixed inset-0 z-50 flex items-center justify-center bg-primary/95 p-4 transition-all">
+      <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-sm text-center">
+        <div class="mb-4 inline-block p-4 bg-secondary/20 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-1">Staff Access</h2>
+        <p class="text-gray-400 text-xs mb-6">Kelola pesanan outlet kamu di sini</p>
+
+        <form @submit.prevent="login()" class="space-y-4 text-left">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Email</label
-            >
-            <input
-              type="text"
-              x-model="inputEmail"
-              @keyup.enter="login()"
-              class="w-full p-3 border rounded-lg focus:ring-2 outline-none font-mono text-lg text-center"
-              placeholder="staff@pizza.com"
-            />
+            <label class="text-xs font-bold text-gray-500 uppercase ml-1">Username / Email</label>
+            <input type="text" x-model="inputEmail" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" placeholder="staff.dinoyo1">
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Password</label
-            >
-            <input
-              type="password"
-              x-model="inputPassword"
-              @keyup.enter="login()"
-              class="w-full p-3 border rounded-lg focus:ring-2 outline-none font-mono text-lg text-center"
-              placeholder="***"
-            />
+            <label class="text-xs font-bold text-gray-500 uppercase ml-1">Password</label>
+            <input type="password" x-model="inputPassword" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition" placeholder="••••••">
           </div>
 
-          <p
-            x-show="loginError"
-            class="text-red-600 text-xs mt-2 font-semibold text-center"
-          >
-            Login Gagal. Cek Email/Password.
+          <p x-show="loginError" class="text-red-500 text-xs text-center font-medium bg-red-50 p-2 rounded-lg">
+            Login Gagal. Periksa kembali data Anda.
           </p>
 
-          <button
-            @click="login()"
-            class="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold py-3 rounded-xl hover:shadow-xl transition transform active:scale-95 mt-4"
-          >
-            MASUK SISTEM
+          <button type="submit" class="w-full bg-primary hover:bg-orange-700 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-95 flex justify-center items-center gap-2">
+            <span x-show="!isLoading">MASUK</span>
+            <div x-show="isLoading" class="loader"></div>
           </button>
-        </div>
+        </form>
       </div>
     </div>
 
     <div x-show="staff.loggedIn" class="min-h-screen flex flex-col">
-      <header
-        class="bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg sticky top-0 z-40"
-      >
-        <div
-          class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between"
-        >
-          <div class="flex items-center space-x-3">
-            <div
-              class="bg-white text-orange-600 p-2 rounded-full font-bold shadow-sm"
-            >
-              PD
-            </div>
+      
+      <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="bg-primary text-white h-10 w-10 rounded-xl flex items-center justify-center font-bold shadow-md">PD</div>
             <div>
-              <h1 class="text-lg font-bold">Pizza Delivery</h1>
-              <p class="text-xs text-orange-100 opacity-90">
-                Petugas:
-                <span x-text="staff.name" class="font-bold underline"></span>
-              </p>
+                <h1 class="font-bold text-gray-800 leading-tight text-sm md:text-base">Pizza Delivery</h1>
+                <div class="flex items-center gap-2 text-xs text-gray-500">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                    <span x-text="staff.name"></span>
+                </div>
             </div>
           </div>
 
-          <nav class="flex space-x-2 bg-white/20 p-1 rounded-lg">
-            <button
-              @click="currentTab = 'orders'; fetchOrders()"
-              :class="currentTab === 'orders' ? 'bg-white text-orange-600 shadow-sm' : 'text-white hover:bg-white/10'"
-              class="px-4 py-2 rounded-md font-medium text-sm"
-            >
-              🔥 Pesanan Aktif
+          <div class="flex items-center gap-3">
+            <button @click="fetchOrders()" class="p-2 text-gray-400 hover:text-primary transition" title="Refresh Data">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" :class="{'animate-spin': isLoading}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
             </button>
-            <button
-              @click="currentTab = 'dashboard'"
-              :class="currentTab === 'dashboard' ? 'bg-white text-orange-600 shadow-sm' : 'text-white hover:bg-white/10'"
-              class="px-4 py-2 rounded-md font-medium text-sm"
-            >
-              📊 Refresh Data
+            <button @click="logout()" class="text-xs font-bold text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition">
+              Keluar
             </button>
-          </nav>
-
-          <button
-            @click="logout()"
-            class="text-xs bg-red-800 hover:bg-red-900 py-2 px-4 rounded text-white border border-red-700"
-          >
-            Logout
-          </button>
+          </div>
         </div>
       </header>
 
-      <main class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-        <div x-show="currentTab === 'orders'">
-          <div class="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
-            <button
-              @click="setOrderFilter('all')"
-              :class="currentOrderFilter === 'all' ? 'bg-gray-800 text-white' : 'bg-white text-gray-600'"
-              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
-            >
-              Semua
+      <main class="flex-grow p-4 md:p-6 max-w-7xl mx-auto w-full">
+        
+        <div class="flex gap-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
+            <button @click="setOrderFilter('all')" :class="currentOrderFilter === 'all' ? 'bg-gray-800 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-50'" class="px-5 py-2 rounded-full text-sm font-bold transition whitespace-nowrap">
+                Semua
             </button>
-            <button
-              @click="setOrderFilter('PENDING')"
-              :class="currentOrderFilter === 'PENDING' ? 'bg-orange-500 text-white' : 'bg-white text-gray-600'"
-              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
-            >
-              Menunggu
+            <button @click="setOrderFilter('PENDING')" :class="currentOrderFilter === 'PENDING' ? 'bg-primary text-white shadow-lg shadow-orange-200' : 'bg-white text-gray-500 hover:bg-gray-50'" class="px-5 py-2 rounded-full text-sm font-bold transition whitespace-nowrap">
+                Baru Masuk
             </button>
-            <button
-              @click="setOrderFilter('DIPROSES')"
-              :class="currentOrderFilter === 'DIPROSES' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600'"
-              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
-            >
-              Diproses
+            <button @click="setOrderFilter('DIPROSES')" :class="currentOrderFilter === 'DIPROSES' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-white text-gray-500 hover:bg-gray-50'" class="px-5 py-2 rounded-full text-sm font-bold transition whitespace-nowrap">
+                Sedang Dimasak
             </button>
-            <button
-              @click="setOrderFilter('SIAP_DIANTAR')"
-              :class="currentOrderFilter === 'SIAP_DIANTAR' ? 'bg-green-600 text-white' : 'bg-white text-gray-600'"
-              class="px-4 py-2 rounded-full text-sm font-bold shadow-sm"
-            >
-              Siap Diantar
+            <button @click="setOrderFilter('SIAP_DIANTAR')" :class="currentOrderFilter === 'SIAP_DIANTAR' ? 'bg-green-600 text-white shadow-lg shadow-green-200' : 'bg-white text-gray-500 hover:bg-gray-50'" class="px-5 py-2 rounded-full text-sm font-bold transition whitespace-nowrap">
+                Siap Diantar
             </button>
-          </div>
+        </div>
 
-          <div class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <template x-for="order in filteredActiveOrders" :key="order.id">
-              <div
-                class="bg-white rounded-2xl shadow-md border border-gray-100 flex flex-col sm:flex-row items-start p-4 hover:shadow-lg transition"
-              >
-                <img
-                  src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=200&q=80"
-                  class="w-full sm:w-28 sm:h-28 rounded-lg object-cover bg-gray-200 mb-4 sm:mb-0 sm:mr-6 shrink-0 border border-gray-100"
-                />
-
-                <div class="flex-1 w-full min-w-0">
-                  <div class="flex justify-between items-start mb-2">
-                    <div>
-                      <div class="flex items-center flex-wrap gap-2 mb-1">
-                        <div
-                          class="font-mono font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded text-sm"
-                          x-text="'#' + order.id"
-                        ></div>
-                        <span
-                          class="text-xs px-2 py-1 rounded font-bold uppercase tracking-wide"
-                          :class="getBadgeClass(order.status)"
-                          x-text="getStatusLabel(order.status)"
-                        ></span>
-                      </div>
-                      <p
-                        class="text-sm font-bold text-gray-800"
-                        x-text="order.customer"
-                      ></p>
-                      <p
-                        class="text-xs text-gray-400 font-medium"
-                        x-text="order.address"
-                      ></p>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition group">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs font-mono font-bold" x-text="'#' + order.id"></span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide" :class="getBadgeClass(order.status)" x-text="getStatusLabel(order.status)"></span>
+                            </div>
+                            <h3 class="font-bold text-gray-800" x-text="order.customer"></h3>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-primary font-bold" x-text="formatRupiah(order.total)"></div>
+                            <div class="text-xs text-gray-400" x-text="order.paymentType"></div>
+                        </div>
                     </div>
-                    <div class="text-right">
-                      <div
-                        class="text-lg font-bold text-gray-900"
-                        x-text="formatRupiah(order.total)"
-                      ></div>
-                      <span
-                        class="text-xs font-bold px-2 py-1 rounded uppercase bg-emerald-100 text-emerald-700"
-                        x-text="order.paymentType"
-                      ></span>
-                    </div>
-                  </div>
 
-                  <div
-                    class="text-sm text-gray-600 mb-4 bg-gray-50 p-3 rounded-lg border border-gray-100"
-                  >
-                    <p class="font-medium">Catatan / Menu:</p>
-                    <p x-text="order.notes || 'Tidak ada catatan'"></p>
-                  </div>
+                    <div class="bg-gray-50 rounded-xl p-3 mb-4 space-y-3">
+                        <template x-if="order.items && order.items.length > 0">
+                            <template x-for="item in order.items" :key="item.id">
+                                <div class="flex gap-3">
+                                    <img :src="item.image_url || getPizzaImage(item.menu_name)" class="w-12 h-12 rounded-lg object-cover bg-gray-200">
+                                    <div class="flex-1">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="font-bold text-gray-700" x-text="item.menu_name"></span>
+                                            <span class="text-gray-500" x-text="'x' + item.quantity"></span>
+                                        </div>
+                                        <div class="text-xs text-gray-500 mt-0.5">
+                                            <span x-text="item.size"></span> • <span x-text="item.crust_type"></span>
+                                        </div>
+                                        <div x-show="item.special_notes" class="text-[10px] text-orange-600 bg-orange-50 inline-block px-1.5 py-0.5 rounded mt-1 border border-orange-100">
+                                            Catatan: <span x-text="item.special_notes"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
 
-                  <div class="flex flex-col sm:flex-row items-center gap-4">
-                    <div class="w-full sm:w-auto flex gap-2 ml-auto">
-                      <button
-                        @click="openModal(order)"
-                        class="py-2 px-6 rounded-xl font-bold text-white shadow-md transition transform active:scale-95"
-                        :class="getButtonColor(order.status)"
-                      >
-                        <span x-text="getButtonText(order.status)"></span>
-                      </button>
+                        <template x-if="!order.items || order.items.length === 0">
+                            <div class="text-center py-2 text-xs text-gray-400 italic">
+                                Detail item belum dimuat dari server
+                            </div>
+                        </template>
                     </div>
-                  </div>
+
+                    <div class="flex gap-2 pt-2 border-t border-gray-50">
+                        <button @click="updateStatusApi(order, getNextStatus(order.status))" 
+                                class="flex-1 py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition transform active:scale-95 flex justify-center items-center gap-2"
+                                :class="getButtonColor(order.status)">
+                            <span x-text="getButtonText(order.status)"></span>
+                        </button>
+                    </div>
                 </div>
-              </div>
             </template>
-
-            <div
-              x-show="filteredActiveOrders.length === 0"
-              class="py-20 text-center text-gray-400 flex flex-col items-center"
-            >
-              <span class="text-5xl mb-4">📭</span>
-              <span class="font-medium">Tidak ada pesanan di status ini.</span>
-              <button
-                @click="fetchOrders()"
-                class="mt-4 text-orange-500 underline text-sm"
-              >
-                Refresh Data
-              </button>
-            </div>
-          </div>
         </div>
 
-        <div x-show="currentTab === 'dashboard'" class="text-center py-10">
-          <h2 class="text-2xl font-bold text-gray-700">Dashboard Statistik</h2>
-          <p class="text-gray-500">
-            Fitur ini akan mengambil data real-time dari API Backend.
-          </p>
-          <button
-            @click="fetchOrders()"
-            class="mt-4 bg-orange-500 text-white px-4 py-2 rounded"
-          >
-            Refresh Data API
-          </button>
+        <div x-show="filteredActiveOrders.length === 0" class="flex flex-col items-center justify-center py-20 text-gray-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mb-4 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <p class="text-sm font-medium">Tidak ada pesanan di kategori ini</p>
+            <button @click="fetchOrders()" class="mt-4 text-primary text-xs font-bold hover:underline">Refresh Data</button>
         </div>
+
       </main>
-
-      <div
-        x-show="modalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm p-4"
-        x-cloak
-      >
-        <div
-          @click.away="modalOpen = false"
-          class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
-        >
-          <div class="p-6">
-            <h3 class="font-bold text-xl mb-2">Update Status Pesanan</h3>
-            <p class="text-gray-500 text-sm mb-6">
-              Ubah status pesanan
-              <span
-                class="font-mono font-bold"
-                x-text="'#'+selectedOrder?.id"
-              ></span
-              >?
-            </p>
-
-            <div class="space-y-3">
-              <template x-if="selectedOrder?.status === 'PENDING'">
-                <button
-                  @click="updateStatusApi('DIPROSES')"
-                  class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg"
-                >
-                  TERIMA & MASAK 🍳
-                </button>
-              </template>
-              <template x-if="selectedOrder?.status === 'DIPROSES'">
-                <button
-                  @click="updateStatusApi('SIAP_DIANTAR')"
-                  class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-lg"
-                >
-                  MAKANAN SIAP (PANGGIL DRIVER) 🛵
-                </button>
-              </template>
-              <button
-                @click="modalOpen = false"
-                class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 rounded-xl mt-2"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <script>
       function pizzaApp() {
         return {
-          currentTab: "orders",
           currentOrderFilter: "all",
-          modalOpen: false,
-          selectedOrder: null,
+          isLoading: false,
           loginError: false,
-
           inputEmail: "",
           inputPassword: "",
+          
           staff: { id: "", name: "", loggedIn: false },
-
           orders: [],
 
           initData() {
@@ -343,43 +202,44 @@
             if (savedStaff) {
               this.staff = JSON.parse(savedStaff);
               this.fetchOrders();
+              // Auto refresh setiap 30 detik
+              setInterval(() => { if(this.staff.loggedIn) this.fetchOrders() }, 30000);
             }
           },
+
+          // 1. LOGIN (Hit ke API Backend Teman)
           async login() {
+            this.isLoading = true;
+            this.loginError = false;
             try {
+              // Sesuaikan URL ini jika controller temanmu beda path
               const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  email: this.inputEmail,
+                  username: this.inputEmail, // Pastikan backend terima 'username' atau 'email'
                   password: this.inputPassword,
                 }),
               });
 
               if (response.ok) {
                 const userData = await response.json();
-                if (userData.role === "STAFF" || userData.role === "staff") {
-                  // Sesuaikan enum
-                  this.staff = {
-                    id: userData.idAkun,
-                    name: userData.nama,
+                // Simpan data staff
+                this.staff = {
+                    id: userData.id || userData.idStaff, // Sesuaikan dengan response JSON backend
+                    name: userData.fullName || userData.nama,
                     loggedIn: true,
-                  };
-                  localStorage.setItem(
-                    "staff_session",
-                    JSON.stringify(this.staff)
-                  );
-                  this.fetchOrders();
-                  this.loginError = false;
-                } else {
-                  alert("Anda bukan Staff!");
-                }
+                };
+                localStorage.setItem("staff_session", JSON.stringify(this.staff));
+                this.fetchOrders();
               } else {
                 this.loginError = true;
               }
             } catch (error) {
-              console.error("Error Login:", error);
+              console.error("Login Error:", error);
               this.loginError = true;
+            } finally {
+                this.isLoading = false;
             }
           },
 
@@ -387,56 +247,61 @@
             this.staff.loggedIn = false;
             localStorage.removeItem("staff_session");
             this.orders = [];
+            this.inputEmail = "";
+            this.inputPassword = "";
           },
 
+          // 2. AMBIL DATA PESANAN
           async fetchOrders() {
             if (!this.staff.loggedIn) return;
+            this.isLoading = true;
             try {
-              const resPending = await fetch("/api/orders/staff/pending");
-              const dataPending = await resPending.json();
-
-              this.orders = dataPending.map((o) => ({
-                id: o.idPesanan,
-                customer: o.pelanggan ? o.pelanggan.nama : "Guest",
-                address: o.alamatKirim,
-                paymentType: o.metodeBayar,
-                total: o.totalHarga,
-                status: o.statusPesanan,
-                notes: o.catatan,
-                date: o.tanggalPesan,
-              }));
-            } catch (error) {
-              console.error("Gagal ambil data pesanan:", error);
-            }
-          },
-
-          async updateStatusApi(newStatus) {
-            if (!this.selectedOrder) return;
-
-            try {
-              const url = `/api/orders/${this.selectedOrder.id}/status/staff?status=${newStatus}`;
-
-              const response = await fetch(url, { method: "PUT" });
-
-              if (response.ok) {
-                this.selectedOrder.status = newStatus;
-                const index = this.orders.findIndex(
-                  (o) => o.id === this.selectedOrder.id
-                );
-                if (index !== -1) {
-                  this.orders[index].status = newStatus;
-                }
-                this.modalOpen = false;
-
-                setTimeout(() => this.fetchOrders(), 500);
-              } else {
-                alert("Gagal update status di server");
+              // Endpoint untuk mengambil pesanan staff (biasanya pending/active)
+              const response = await fetch("/api/orders/staff/pending"); 
+              if(response.ok) {
+                  const data = await response.json();
+                  // Mapping data backend ke format UI
+                  this.orders = data.map((o) => ({
+                    id: o.id || o.idPesanan,
+                    customer: o.customerName || o.namaPelanggan || 'Pelanggan',
+                    total: o.totalAmount || o.totalHarga,
+                    status: o.status || 'PENDING',
+                    paymentType: o.paymentMethod || 'TUNAI',
+                    // Pastikan backend mengirim list items, jika tidak kosongkan []
+                    items: o.items || [] 
+                  }));
               }
             } catch (error) {
-              console.error("Error update:", error);
-              alert("Terjadi kesalahan koneksi");
+              console.error("Fetch Error:", error);
+            } finally {
+                this.isLoading = false;
             }
           },
+
+          // 3. UPDATE STATUS (Terima/Masak/Selesai)
+          async updateStatusApi(order, newStatus) {
+            if (!newStatus) return; // Jika status sudah final
+            
+            // Optimistic UI Update (Update tampilan dulu biar cepat)
+            const oldStatus = order.status;
+            order.status = newStatus;
+
+            try {
+              const url = `/api/orders/${order.id}/status/staff?status=${newStatus}`;
+              const response = await fetch(url, { method: "PUT" }); // Atau POST tergantung backend
+
+              if (!response.ok) {
+                throw new Error("Gagal update");
+              }
+              // Refresh data asli dari server
+              setTimeout(() => this.fetchOrders(), 500);
+            } catch (error) {
+              alert("Gagal mengupdate status. Periksa koneksi.");
+              order.status = oldStatus; // Rollback jika gagal
+            }
+          },
+
+          // --- HELPER FUNCTIONS ---
 
           setOrderFilter(filter) {
             this.currentOrderFilter = filter;
@@ -444,9 +309,16 @@
 
           get filteredActiveOrders() {
             if (this.currentOrderFilter === "all") return this.orders;
-            return this.orders.filter(
-              (o) => o.status === this.currentOrderFilter
-            );
+            return this.orders.filter((o) => o.status === this.currentOrderFilter);
+          },
+
+          getNextStatus(currentStatus) {
+              const map = {
+                  'PENDING': 'DIPROSES',
+                  'DIPROSES': 'SIAP_DIANTAR',
+                  'SIAP_DIANTAR': 'COMPLETED' // Atau null jika driver yang handle
+              };
+              return map[currentStatus];
           },
 
           getBadgeClass(status) {
@@ -455,32 +327,32 @@
               DIPROSES: "bg-blue-100 text-blue-700",
               SIAP_DIANTAR: "bg-green-100 text-green-700",
             };
-            return classes[status] || "bg-gray-100";
+            return classes[status] || "bg-gray-100 text-gray-600";
           },
 
           getButtonColor(status) {
             const colors = {
-              PENDING: "bg-orange-500 hover:bg-orange-600",
+              PENDING: "bg-primary hover:bg-orange-700",
               DIPROSES: "bg-blue-600 hover:bg-blue-700",
               SIAP_DIANTAR: "bg-green-600 hover:bg-green-700",
             };
-            return colors[status] || "bg-gray-400";
+            return colors[status] || "hidden";
           },
 
           getButtonText(status) {
             const texts = {
-              PENDING: "TERIMA",
-              DIPROSES: "UPDATE",
-              SIAP_DIANTAR: "DRIVER MENJEMPUT",
+              PENDING: "TERIMA PESANAN",
+              DIPROSES: "PESANAN SIAP",
+              SIAP_DIANTAR: "SERAHKAN DRIVER",
             };
-            return texts[status] || "Detail";
+            return texts[status] || "";
           },
 
           getStatusLabel(status) {
             const labels = {
-              PENDING: "Pesanan Baru",
-              DIPROSES: "Sedang Dimasak",
-              SIAP_DIANTAR: "Siap Diantar",
+              PENDING: "Menunggu",
+              DIPROSES: "Dimasak",
+              SIAP_DIANTAR: "Siap Saji",
             };
             return labels[status] || status;
           },
@@ -492,11 +364,16 @@
               minimumFractionDigits: 0,
             }).format(number);
           },
-
-          openModal(order) {
-            this.selectedOrder = order;
-            this.modalOpen = true;
-          },
+          
+          // Gambar dummy cantik jika item tidak ada gambar
+          getPizzaImage(menuName) {
+              if(!menuName) return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200';
+              const name = menuName.toLowerCase();
+              if(name.includes('pepperoni')) return 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=200';
+              if(name.includes('veggie')) return 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=200';
+              if(name.includes('hawaiian')) return 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=200';
+              return 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200';
+          }
         };
       }
     </script>
