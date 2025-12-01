@@ -50,9 +50,10 @@ public class SecurityConfig {
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http
         .csrf(csrf -> csrf.disable())
+        .cors(cors -> cors.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/auth/**").permitAll()
+            .requestMatchers("/", "/api/auth/**", "/actuator/health").permitAll()
             .requestMatchers("/api/user/**").hasRole("USER")
             .requestMatchers("/api/staff/**").hasRole("STAFF")
             .requestMatchers("/api/driver/**").hasRole("DRIVER")
