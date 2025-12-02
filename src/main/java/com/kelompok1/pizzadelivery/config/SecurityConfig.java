@@ -58,9 +58,18 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            // Public endpoints - YANG INI DIUBAH!
-            .requestMatchers("/", "/index.html", "/api/register", "/api/login", "/api/auth/**", "/actuator/health", "/health")
-            .permitAll()
+            // Public endpoints - ditambah /api/menu/** untuk guest access
+            .requestMatchers(
+                "/", 
+                "/index.html", 
+                "/api/register", 
+                "/api/login", 
+                "/api/auth/**", 
+                "/api/menu/**",        // TAMBAHKAN INI - Allow menu untuk guest
+                "/api/categories/**",  // TAMBAHKAN INI - Kalau ada endpoint categories
+                "/actuator/health", 
+                "/health"
+            ).permitAll()
             // Static resources (CSS, JS, images, etc.)
             .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js").permitAll()
             // Staff UI endpoints (temporary public untuk testing)
