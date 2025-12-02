@@ -114,7 +114,7 @@ public class DriverService {
   // GET DELIVERY HISTORY (status SELESAI untuk driver tertentu)
   public List<OrderListResponse> getDeliveryHistory(Long driverId) {
     List<Order> orders = orderRepository.findAll().stream()
-        .filter(o -> o.getStatusPesanan() == OrderStatus.SELESAI || o.getStatusPesanan() == OrderStatus.COMPLETED)
+        .filter(o -> o.getStatusPesanan() == OrderStatus.SELESAI)
         .filter(o -> o.getDriver() != null && o.getDriver().getIdAkun().equals(driverId))
         .toList();
 

@@ -56,7 +56,10 @@ public class SecurityConfig {
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
             // Public endpoints
-            .requestMatchers("/", "/api/auth/**", "/api/login", "/actuator/health", "/health").permitAll()
+            .requestMatchers("/", "/index.html", "/api/auth/**", "/api/login", "/actuator/health", "/health")
+            .permitAll()
+            // Static resources (CSS, JS, images, etc.)
+            .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js").permitAll()
             // Staff UI endpoints (temporary public untuk testing)
             .requestMatchers("/api/orders/staff/**", "/api/orders/*/status/staff").permitAll()
             // Driver UI endpoints (temporary public untuk testing)
