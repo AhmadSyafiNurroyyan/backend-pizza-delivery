@@ -1,5 +1,3 @@
-package com.kelompok1.pizzadelivery.config;
-
 import com.kelompok1.pizzadelivery.security.JwtAuthenticationFilter;
 import com.kelompok1.pizzadelivery.security.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,8 +56,8 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            // Public endpoints
-            .requestMatchers("/", "/index.html", "/api/auth/**", "/api/login", "/actuator/health", "/health")
+            // Public endpoints - YANG INI DIUBAH!
+            .requestMatchers("/", "/index.html", "/api/register", "/api/login", "/api/auth/**", "/actuator/health", "/health")
             .permitAll()
             // Static resources (CSS, JS, images, etc.)
             .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js").permitAll()
