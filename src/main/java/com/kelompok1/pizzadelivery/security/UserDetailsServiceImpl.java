@@ -23,11 +23,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
   @Override
   @Transactional
   public UserDetails loadUserByUsername(String usernameOrEmail) throws UsernameNotFoundException {
-    User user = userRepository.findByUsernameOrEmail(usernameOrEmail, usernameOrEmail)
+    User user = userRepository.findByEmail(usernameOrEmail)
         .orElseThrow(() -> new UsernameNotFoundException("User tidak ditemukan: " + usernameOrEmail));
 
     return org.springframework.security.core.userdetails.User.builder()
-        .username(user.getUsername())
+        .username(user.getEmail())
         .password(user.getPassword())
         .authorities(getAuthorities(user))
         .accountExpired(false)
