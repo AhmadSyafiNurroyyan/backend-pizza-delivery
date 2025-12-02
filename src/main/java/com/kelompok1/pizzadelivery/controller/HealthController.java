@@ -22,6 +22,7 @@ public class HealthController {
   public ResponseEntity<Map<String, String>> health() {
     Map<String, String> response = new HashMap<>();
     response.put("status", "UP");
+    response.put("timestamp", String.valueOf(System.currentTimeMillis()));
     return ResponseEntity.ok(response);
   }
 }

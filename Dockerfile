@@ -28,4 +28,4 @@ ENV SERVER_PORT=${PORT:-8080}
 
 # Perintah menjalankan aplikasi dengan diet memori ketat
 # -Xmx256m: Maksimal makan RAM cuma 256MB (Aman buat Railway)
-ENTRYPOINT ["java", "-Xmx512m", "-Xms256m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xmx512m", "-Xms256m", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
