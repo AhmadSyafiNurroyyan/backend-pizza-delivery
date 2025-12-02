@@ -27,6 +27,9 @@ public class OrderItem {
   @JoinColumn(name = "pizza_id", nullable = false)
   private Pizza pizza;
 
+  @Column(name = "menu_name")
+  private String menuName;
+
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "size_id", nullable = false)
   private Size size;

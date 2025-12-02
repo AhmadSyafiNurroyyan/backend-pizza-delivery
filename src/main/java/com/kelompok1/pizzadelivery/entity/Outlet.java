@@ -17,6 +17,9 @@ public class Outlet {
   @Column(name = "id_outlet")
   private Long idOutlet;
 
+  @Column(name = "outlet_code", unique = true)
+  private String outletCode;
+
   @Column(nullable = false)
   private String nama;
 

@@ -38,6 +38,10 @@ public class User {
   @Column(nullable = false)
   private UserRole role = UserRole.USER;
 
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "outlet_id")
+  private Outlet outlet;
+
   private String profileImage;
 
   @Column(nullable = false)

@@ -14,4 +14,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
   List<Order> findByStatusPesananOrderByTanggalPesanAsc(OrderStatus statusPesanan);
 
   List<Order> findByStatusPesanan(OrderStatus statusPesanan);
+
+  // For staff dashboard - get orders by outlet
+  List<Order> findByOutlet_IdOutlet(Long outletId);
+
+  List<Order> findByOutlet_IdOutletAndStatusPesanan(Long outletId, OrderStatus statusPesanan);
 }

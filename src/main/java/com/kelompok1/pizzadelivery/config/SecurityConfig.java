@@ -60,13 +60,14 @@ public class SecurityConfig {
             .permitAll()
             // Static resources (CSS, JS, images, etc.)
             .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js").permitAll()
+            // Staff endpoints - PUBLIC untuk staff dashboard (no JWT required)
+            .requestMatchers("/api/staff/**").permitAll()
             // Staff UI endpoints (temporary public untuk testing)
             .requestMatchers("/api/orders/staff/**", "/api/orders/*/status/staff").permitAll()
             // Driver UI endpoints (temporary public untuk testing)
             .requestMatchers("/api/orders/driver/**").permitAll()
             // Role-based endpoints
             .requestMatchers("/api/user/**").hasRole("USER")
-            .requestMatchers("/api/staff/**").hasRole("STAFF")
             .anyRequest().authenticated())
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
