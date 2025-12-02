@@ -20,9 +20,9 @@ WORKDIR /app
 # Copy hasil masakan dari Tahap 1
 COPY --from=build /app/target/pizzadelivery.jar app.jar
 
-# Expose port untuk Railway
-EXPOSE 8080
+# Expose port untuk Railway  
+EXPOSE ${PORT:-8080}
 
-# Perintah menjalankan aplikasi dengan diet memori ketat
-# Railway will set PORT env var, pass it to Spring Boot
-ENTRYPOINT ["sh", "-c", "java -Xmx512m -Xms256m -Djava.security.egd=file:/dev/./urandom -Dserver.port=${PORT:-8080} -jar app.jar"]
+# Perintah menjalankan aplikasi
+# Spring Boot akan otomatis baca SERVER_PORT atau PORT env var
+ENTRYPOINT ["java", "-Xmx512m", "-Xms256m", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
