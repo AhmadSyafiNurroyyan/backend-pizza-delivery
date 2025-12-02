@@ -1,3 +1,5 @@
+package com.kelompok1.pizzadelivery.config;
+
 import com.kelompok1.pizzadelivery.security.JwtAuthenticationFilter;
 import com.kelompok1.pizzadelivery.security.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
