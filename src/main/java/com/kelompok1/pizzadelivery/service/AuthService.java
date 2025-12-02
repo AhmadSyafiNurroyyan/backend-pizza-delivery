@@ -59,7 +59,7 @@ public class AuthService {
     User user = new User();
     user.setNama(request.getNama());
     user.setEmail(request.getEmail());
-    user.setPassword(passwordEncoder.encode(request.getPassword()));
+    user.setPassword(request.getPassword()); // Plain text - no encoding
     user.setNoHp(request.getNoHp());
     user.setRole(UserRole.valueOf(request.getRole().toUpperCase()));
     user.setCreatedAt(LocalDateTime.now());
@@ -95,7 +95,7 @@ public class AuthService {
     }
 
     // Update password
-    user.setPassword(passwordEncoder.encode(request.getPasswordBaru()));
+    user.setPassword(request.getPasswordBaru()); // Plain text - no encoding
     user.setResetToken(null);
     user.setResetTokenExpiry(null);
 

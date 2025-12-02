@@ -31,7 +31,8 @@ public class SecurityConfig {
 
   @Bean
   public PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
+    // Plain text password (NO ENCRYPTION) - untuk development only!
+    return org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
   }
 
   @Bean
