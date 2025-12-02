@@ -32,3 +32,15 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Database Files (sudah ada di Railway/Aiven) ###
+*.sql
+!database-schema-complete.sql
+
+### Flutter/Mobile (bukan bagian dari backend) ###
+driver_app/
+JEMBOT/
+Mobile/
+
+### Documentation (optional, keep README only) ###
+HELP.md

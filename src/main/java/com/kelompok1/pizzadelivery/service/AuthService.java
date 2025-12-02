@@ -105,31 +105,35 @@ public class AuthService {
   // LOGIN DENGAN USERNAME (untuk Staff UI)
   @Transactional
   public String loginWithUsername(LoginRequestV2 request) {
-    // Field email di request sebenarnya isinya username
-    String username = request.getEmail();
+    // Field 'email' di request sebenarnya isinya 'username' (dari staff frontend)
+    String usernameOrEmail = request.getEmail();
 
-    // Cari user berdasarkan email atau no_hp (kita anggap username bisa email atau
-    // phone)
-    User user = userRepository.findByEmail(username)
-        .orElseThrow(() -> new RuntimeException("Username tidak ditemukan"));
+    // Coba cari by username dulu, kalau ga ada cari by email
+    User user = userRepository.findByUsername(usernameOrEmail)
+        .or(() -> userRepository.findByEmail(usernameOrEmail))
+        .orElseThrow(() -> new RuntimeException("Username/Email tidak ditemukan"));
 
-    // Authenticate
+    // Authenticate menggunakan username atau email
+    String identifier = user.getUsername() != null ? user.getUsername() : user.getEmail();
     Authentication authentication = authenticationManager.authenticate(
-        new UsernamePasswordAuthenticationToken(user.getEmail(), request.getPassword()));
+        new UsernamePasswordAuthenticationToken(identifier, request.getPassword()));
 
     return jwtTokenProvider.generateToken(authentication);
   }
 
-  public LoginResponse getUserInfoByUsername(String username) {
-    // Cari berdasarkan email atau phone
-    User user = userRepository.findByEmail(username)
+  public LoginResponse getUserInfoByUsername(String usernameOrEmail) {
+    // Coba cari by username dulu, kalau ga ada cari by email
+    User user = userRepository.findByUsername(usernameOrEmail)
+        .or(() -> userRepository.findByEmail(usernameOrEmail))
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
 
     return LoginResponse.builder()
         .idAkun(user.getIdAkun())
         .nama(user.getNama())
         .email(user.getEmail())
+        .username(user.getUsername())
         .role(user.getRole().name())
+        .outletId(user.getOutletId())
         .build();
   }
 }

@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 public class LoginResponse {
   private Long idAkun;
   private String nama;
+  private String username; // Untuk staff login
   private String email;
   private String role;
+  private Long outletId; // Untuk staff (tahu outlet mana)
 }

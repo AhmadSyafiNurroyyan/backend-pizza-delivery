@@ -25,6 +25,9 @@ public class User {
   @Column(nullable = false)
   private String nama;
 
+  @Column(unique = true)
+  private String username;
+
   @Column(nullable = false, unique = true)
   private String email;
 
@@ -38,9 +41,8 @@ public class User {
   @Column(nullable = false)
   private UserRole role = UserRole.USER;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "outlet_id")
-  private Outlet outlet;
+  @Column(name = "outlet_id")
+  private Long outletId;
 
   private String profileImage;
 
@@ -60,7 +62,9 @@ public class User {
   @UpdateTimestamp
   private LocalDateTime updatedAt;
 
+  // Method untuk Spring Security dan backward compatibility
   public String getUsername() {
-    return this.email;
+    // Prioritas: username -> email (fallback untuk USER/DRIVER)
+    return this.username != null ? this.username : this.email;
   }
 }
