@@ -99,7 +99,7 @@ public class OrderService {
     User user = userRepository.findByEmail(userEmail)
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
 
-    List<Order> orders = orderRepository.findByUserIdOrderByTanggalPesanDesc(user.getIdAkun());
+    List<Order> orders = orderRepository.findByUser_IdAkunOrderByTanggalPesanDesc(user.getIdAkun());
 
     return orders.stream()
         .map(order -> OrderHistoryResponse.builder()

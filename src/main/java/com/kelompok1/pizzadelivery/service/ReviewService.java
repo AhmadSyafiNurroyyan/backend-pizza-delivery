@@ -41,7 +41,7 @@ public class ReviewService {
     }
 
     // Check if already reviewed
-    if (reviewRepository.existsByOrderId(orderId)) {
+    if (reviewRepository.existsByOrder_IdPesanan(orderId)) {
       throw new RuntimeException("Pesanan sudah diulas");
     }
 

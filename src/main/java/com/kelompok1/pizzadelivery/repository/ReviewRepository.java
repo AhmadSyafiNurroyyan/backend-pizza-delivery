@@ -9,9 +9,9 @@ import java.util.Optional;
 
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
-  List<Review> findByUserId(Long userId);
+  List<Review> findByUser_IdAkun(Long userId);
 
-  Optional<Review> findByOrderId(Long orderId);
+  Optional<Review> findByOrder_IdPesanan(Long orderId);
 
-  boolean existsByOrderId(Long orderId);
+  boolean existsByOrder_IdPesanan(Long orderId);
 }
