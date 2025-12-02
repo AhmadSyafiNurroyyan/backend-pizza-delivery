@@ -22,13 +22,16 @@ public class CorsConfig {
     // Allow common HTTP methods
     configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
 
-    // Allow common headers
+    // Allow common headers including Authorization
     configuration.setAllowedHeaders(Arrays.asList("*"));
 
-    // Allow credentials
+    // Expose headers that the browser can access
+    configuration.setExposedHeaders(Arrays.asList("Authorization", "Content-Type"));
+
+    // Allow credentials - diperlukan untuk cookies dan Authorization headers
     configuration.setAllowCredentials(true);
 
-    // Max age for preflight requests
+    // Max age for preflight requests (1 hour)
     configuration.setMaxAge(3600L);
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

@@ -52,8 +52,10 @@ public class SecurityConfig {
   public SecurityFilterChain filterChain(HttpSecurity http, CorsConfigurationSource corsConfigurationSource)
       throws Exception {
     http
-        .csrf(csrf -> csrf.disable())
+        // CORS harus diproses PERTAMA sebelum security checks lainnya
         .cors(cors -> cors.configurationSource(corsConfigurationSource))
+        // Disable CSRF untuk REST API
+        .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
             // Public endpoints
