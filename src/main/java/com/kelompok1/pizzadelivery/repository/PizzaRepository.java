@@ -8,11 +8,11 @@ import java.util.List;
 
 @Repository
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
-  List<Pizza> findByAvailableTrue();
+  List<Pizza> findByStatus(String status);
 
-  List<Pizza> findByCategory(String category);
+  List<Pizza> findByKategori(String kategori);
 
-  List<Pizza> findByCategoryAndAvailableTrue(String category);
+  List<Pizza> findByKategoriAndStatus(String kategori, String status);
 
-  List<Pizza> findByNameContainingIgnoreCase(String name);
+  List<Pizza> findByNamaMenuContainingIgnoreCase(String namaMenu);
 }
