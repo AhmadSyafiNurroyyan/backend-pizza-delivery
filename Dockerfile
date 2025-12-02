@@ -23,9 +23,6 @@ COPY --from=build /app/target/pizzadelivery.jar app.jar
 # Expose port untuk Railway
 EXPOSE 8080
 
-# Setting Port (Biar nurut sama Railway)
-ENV SERVER_PORT=${PORT:-8080}
-
 # Perintah menjalankan aplikasi dengan diet memori ketat
-# -Xmx256m: Maksimal makan RAM cuma 256MB (Aman buat Railway)
-ENTRYPOINT ["java", "-Xmx512m", "-Xms256m", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+# Railway will set PORT env var, pass it to Spring Boot
+ENTRYPOINT ["sh", "-c", "java -Xmx512m -Xms256m -Djava.security.egd=file:/dev/./urandom -Dserver.port=${PORT:-8080} -jar app.jar"]
