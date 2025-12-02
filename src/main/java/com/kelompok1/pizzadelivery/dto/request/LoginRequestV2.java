@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class LoginRequestV2 {
 
-  @NotBlank(message = "Email harus diisi")
-  @Email(message = "Format email tidak valid")
+  @NotBlank(message = "Email/Username harus diisi")
+  // Tidak pakai @Email karena field ini bisa username atau email
   private String email;
 
   @NotBlank(message = "Password harus diisi")
