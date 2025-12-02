@@ -1,9 +1,16 @@
 # --- TAHAP 1: BUILD (Masak Kodenya) ---
 FROM maven:3.9.9-eclipse-temurin-23 AS build
 WORKDIR /app
-COPY . .
+
+# Copy pom.xml dulu untuk cache dependencies
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+
+# Baru copy source code
+COPY src ./src
+
 # Build project dan skip testing biar cepet
-RUN mvn clean package -DskipTests
+RUN mvn clean package -DskipTests -B -q
 
 # --- TAHAP 2: RUN (Sajikan yang Mateng Aja) ---
 # Pakai Java versi "Alpine" (Versi super ringan, cuma 100MB-an)
