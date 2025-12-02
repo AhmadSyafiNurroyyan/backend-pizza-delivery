@@ -9,7 +9,7 @@ import java.util.List;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
-  List<Order> findByUserIdOrderByTanggalPesanDesc(Long userId);
+  List<Order> findByUser_IdAkunOrderByTanggalPesanDesc(Long userId);
 
   List<Order> findByStatusPesananOrderByTanggalPesanAsc(OrderStatus statusPesanan);
 
