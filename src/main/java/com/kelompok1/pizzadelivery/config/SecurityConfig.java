@@ -58,15 +58,15 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            // Public endpoints - ditambah /api/menu/** untuk guest access
+            // Public endpoints - untuk guest (tidak perlu login)
             .requestMatchers(
                 "/", 
                 "/index.html", 
                 "/api/register", 
                 "/api/login", 
                 "/api/auth/**", 
-                "/api/menu/**",        // TAMBAHKAN INI - Allow menu untuk guest
-                "/api/categories/**",  // TAMBAHKAN INI - Kalau ada endpoint categories
+                "/api/menu/**",
+                "/api/categories/**",
                 "/actuator/health", 
                 "/health"
             ).permitAll()
@@ -76,8 +76,9 @@ public class SecurityConfig {
             .requestMatchers("/api/orders/staff/**", "/api/orders/*/status/staff").permitAll()
             // Driver UI endpoints (temporary public untuk testing)
             .requestMatchers("/api/orders/driver/**").permitAll()
-            // Role-based endpoints
-            .requestMatchers("/api/user/**").hasRole("USER")
+            // USER endpoints - BUTUH LOGIN SEBAGAI USER!
+            .requestMatchers("/api/orders/**", "/api/me/**", "/api/user/**").hasRole("USER")
+            // STAFF endpoints
             .requestMatchers("/api/staff/**").hasRole("STAFF")
             .anyRequest().authenticated())
         .authenticationProvider(authenticationProvider())
