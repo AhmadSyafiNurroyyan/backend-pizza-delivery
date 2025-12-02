@@ -13,9 +13,12 @@ WORKDIR /app
 # Copy hasil masakan dari Tahap 1
 COPY --from=build /app/target/pizzadelivery.jar app.jar
 
+# Expose port untuk Railway
+EXPOSE 8080
+
 # Setting Port (Biar nurut sama Railway)
-ENV SERVER_PORT=${PORT}
+ENV SERVER_PORT=${PORT:-8080}
 
 # Perintah menjalankan aplikasi dengan diet memori ketat
 # -Xmx256m: Maksimal makan RAM cuma 256MB (Aman buat Railway)
-ENTRYPOINT ["java", "-Xmx256m", "-Xms256m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xmx512m", "-Xms256m", "-jar", "app.jar"]
