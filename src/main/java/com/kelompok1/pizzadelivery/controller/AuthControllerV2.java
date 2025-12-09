@@ -3,6 +3,7 @@ package com.kelompok1.pizzadelivery.controller;
 import com.kelompok1.pizzadelivery.dto.request.*;
 import com.kelompok1.pizzadelivery.dto.response.ApiResponseV2;
 import com.kelompok1.pizzadelivery.dto.response.LoginResponse;
+import com.kelompok1.pizzadelivery.security.JwtTokenProvider;
 import com.kelompok1.pizzadelivery.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthControllerV2 {
 
   private final AuthService authService;
+  private final JwtTokenProvider jwtTokenProvider;
 
   @PostMapping("/login")
   public ResponseEntity<ApiResponseV2<LoginResponse>> login(@Valid @RequestBody LoginRequestV2 request) {
@@ -73,6 +75,20 @@ public class AuthControllerV2 {
     } catch (Exception e) {
       return ResponseEntity.badRequest()
           .body(ApiResponseV2.gagal("Reset password gagal: " + e.getMessage()));
+    }
+  }
+
+  // CHANGE PASSWORD - Langsung tanpa email (untuk user yang sudah login)
+  @PostMapping("/auth/change-password")
+  public ResponseEntity<ApiResponseV2<Void>> changePassword(
+      @Valid @RequestBody ChangePasswordRequest request) {
+    try {
+      // Use email from request body
+      authService.changePassword(request.getEmail(), request);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Password berhasil diubah", null));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal mengubah password: " + e.getMessage()));
     }
   }
 }

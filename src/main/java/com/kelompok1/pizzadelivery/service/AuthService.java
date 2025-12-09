@@ -136,4 +136,23 @@ public class AuthService {
         .outletId(user.getOutletId())
         .build();
   }
+
+  // CHANGE PASSWORD (untuk user yang sudah login - langsung tanpa email)
+  @Transactional
+  public void changePassword(String email, ChangePasswordRequest request) {
+    // Validasi password match
+    if (!request.getPasswordBaru().equals(request.getKonfirmasiPassword())) {
+      throw new RuntimeException("Password dan konfirmasi password tidak cocok");
+    }
+
+    // Find user by email
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
+
+    // Update password (plain text - no encoding)
+    user.setPassword(request.getPasswordBaru());
+    user.setUpdatedAt(LocalDateTime.now());
+
+    userRepository.save(user);
+  }
 }
