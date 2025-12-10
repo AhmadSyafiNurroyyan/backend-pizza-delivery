@@ -199,17 +199,42 @@ public class OrderService {
     User user = userRepository.findByEmail(userEmail)
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
 
+    System.out.println("📜 [ORDER HISTORY] Fetching orders for user: " + user.getNama() + " (ID: " + user.getIdAkun() + ")");
+
     List<Order> orders = orderRepository.findByUser_IdAkunOrderByTanggalPesanDesc(user.getIdAkun());
+    
+    System.out.println("📜 [ORDER HISTORY] Found " + orders.size() + " orders");
 
     return orders.stream()
-        .map(order -> OrderHistoryResponse.builder()
-            .idRiwayatPemesanan(order.getIdPesanan()) // Using order ID as history ID
-            .idPesanan(order.getIdPesanan())
-            .tanggalPemesanan(order.getTanggalPesan())
-            .totalHarga(order.getTotalHarga())
-            .statusPesanan(order.getStatusPesanan().name())
-            .opsiUlasan(order.getOpsiUlasan() != null ? order.getOpsiUlasan() : false)
-            .build())
+        .map(order -> {
+          // Map order items to response
+          List<OrderItemResponse> itemResponses = order.getOrderItems().stream()
+              .map(item -> OrderItemResponse.builder()
+                  .id(item.getIdOrderItem())
+                  .menuName(item.getMenuName())
+                  .sizeName(item.getSizeName())
+                  .crustType(item.getCrustName())
+                  .quantity(item.getQuantity())
+                  .price(item.getSubtotal())
+                  .imageUrl(item.getImageUrl())
+                  .specialNotes(item.getSpecialInstructions())
+                  .build())
+              .collect(Collectors.toList());
+
+          System.out.println("📦 [ORDER HISTORY] Order #" + order.getIdPesanan() + " - " + order.getOrderNumber() + " (" + itemResponses.size() + " items)");
+
+          return OrderHistoryResponse.builder()
+              .idRiwayatPemesanan(order.getIdPesanan()) // Using order ID as history ID
+              .idPesanan(order.getIdPesanan())
+              .orderNumber(order.getOrderNumber())
+              .customerName(order.getCustomerName() != null ? order.getCustomerName() : user.getNama())
+              .tanggalPemesanan(order.getTanggalPesan())
+              .totalHarga(order.getTotalHarga())
+              .statusPesanan(order.getStatusPesanan().name())
+              .opsiUlasan(order.getOpsiUlasan() != null ? order.getOpsiUlasan() : false)
+              .items(itemResponses)
+              .build();
+        })
         .collect(Collectors.toList());
   }
 }
