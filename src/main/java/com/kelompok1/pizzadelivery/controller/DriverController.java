@@ -27,12 +27,17 @@ public class DriverController {
 
   // GET AVAILABLE ORDERS (status SIAP_DIANTAR)
   @GetMapping("/driver/available")
-  public ResponseEntity<List<OrderListResponse>> getAvailableOrders(@RequestParam(required = false) String outletId) {
+  public ResponseEntity<?> getAvailableOrders(@RequestParam(required = false) String outletId) {
     try {
+      System.out.println("🚚 [DRIVER API] Getting available orders, outletId: " + outletId);
       List<OrderListResponse> orders = driverService.getAvailableOrders(outletId);
+      System.out.println("📦 [DRIVER API] Found " + orders.size() + " available orders");
       return ResponseEntity.ok(orders);
     } catch (Exception e) {
-      return ResponseEntity.badRequest().build();
+      System.err.println("❌ [DRIVER API] Error: " + e.getMessage());
+      e.printStackTrace();
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Error: " + e.getMessage()));
     }
   }
 

@@ -89,10 +89,33 @@ public class DriverService {
 
   // GET AVAILABLE ORDERS (status SIAP_DIANTAR)
   public List<OrderListResponse> getAvailableOrders(String outletId) {
-    List<Order> orders = orderRepository.findAll().stream()
-        .filter(o -> o.getStatusPesanan() == OrderStatus.SIAP_DIANTAR)
-        .filter(o -> outletId == null || o.getOutlet().getIdOutlet().toString().equals(outletId))
+    System.out.println("🔍 [DRIVER SERVICE] Fetching available orders, outletId filter: " + outletId);
+
+    List<Order> allOrders = orderRepository.findAll();
+    System.out.println("📊 [DRIVER SERVICE] Total orders in DB: " + allOrders.size());
+
+    List<Order> orders = allOrders.stream()
+        .filter(o -> {
+          boolean isSiapDiantar = o.getStatusPesanan() == OrderStatus.SIAP_DIANTAR;
+          System.out.println("   Order #" + o.getIdPesanan() + " status: " + o.getStatusPesanan() + " -> SIAP_DIANTAR: "
+              + isSiapDiantar);
+          return isSiapDiantar;
+        })
+        .filter(o -> {
+          if (outletId == null)
+            return true;
+          if (o.getOutlet() == null) {
+            System.out.println("   ⚠️  Order #" + o.getIdPesanan() + " has NULL outlet!");
+            return false;
+          }
+          boolean matches = o.getOutlet().getIdOutlet().toString().equals(outletId);
+          System.out.println(
+              "   Order #" + o.getIdPesanan() + " outlet: " + o.getOutlet().getIdOutlet() + " -> matches: " + matches);
+          return matches;
+        })
         .toList();
+
+    System.out.println("✅ [DRIVER SERVICE] Filtered to " + orders.size() + " orders with status SIAP_DIANTAR");
 
     return orders.stream()
         .map(this::mapToOrderListResponse)
