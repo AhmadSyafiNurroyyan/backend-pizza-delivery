@@ -172,7 +172,7 @@ public class DriverService {
     User driver = userRepository.findById(driverId)
         .orElseThrow(() -> new RuntimeException("Driver tidak ditemukan"));
 
-    if (order.getStatusPesanan() != OrderStatus.SIAP_DIANTAR) {
+    if (order.getStatusPesanan() != OrderStatus.DIKIRIM) {
       throw new RuntimeException("Pesanan tidak tersedia untuk diambil");
     }
 
