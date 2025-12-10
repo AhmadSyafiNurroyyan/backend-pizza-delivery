@@ -37,6 +37,9 @@ public class User {
   @Column(name = "no_hp", unique = true)
   private String noHp;
 
+  @Column(name = "dob")
+  private String dob; // Date of birth (tanggal lahir)
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private UserRole role = UserRole.USER;
