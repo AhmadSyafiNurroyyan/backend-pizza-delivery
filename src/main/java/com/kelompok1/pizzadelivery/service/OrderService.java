@@ -13,8 +13,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +32,24 @@ public class OrderService {
   private final ToppingRepository toppingRepository;
   private final OrderItemRepository orderItemRepository;
 
+  /**
+   * Generate unique order number format: ORD-YYYYMMDD-XXXXX
+   * Example: ORD-20231210-12345
+   */
+  private String generateOrderNumber() {
+    String datePart = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+    String randomPart = String.format("%05d", new Random().nextInt(100000));
+    String orderNumber = "ORD-" + datePart + "-" + randomPart;
+    
+    // Check if order number exists, regenerate if duplicate
+    while (orderRepository.existsByOrderNumber(orderNumber)) {
+      randomPart = String.format("%05d", new Random().nextInt(100000));
+      orderNumber = "ORD-" + datePart + "-" + randomPart;
+    }
+    
+    return orderNumber;
+  }
+
   @Transactional
   public OrderResponse createOrder(OrderRequest request, String userEmail) {
     // Get user
@@ -42,13 +62,14 @@ public class OrderService {
 
     // Create order
     Order order = new Order();
+    order.setOrderNumber(generateOrderNumber()); // Generate unique order number
     order.setUser(user);
     order.setOutlet(outlet);
     order.setAlamatKirim(request.getAlamatKirim());
     order.setCatatan(request.getCatatan());
     order.setStatusPesanan(OrderStatus.PENDING);
     order.setTanggalPesan(LocalDateTime.now());
-    
+
     // Set payment method if provided
     if (request.getMetodeBayar() != null && !request.getMetodeBayar().isEmpty()) {
       try {
@@ -61,24 +82,24 @@ public class OrderService {
     // Calculate total and create order items
     double totalHarga = 0.0;
     List<OrderItem> orderItems = new ArrayList<>();
-    
+
     for (OrderRequest.OrderItemRequest itemReq : request.getItems()) {
       // Get pizza
       Pizza pizza = pizzaRepository.findById(itemReq.getPizzaId())
           .orElseThrow(() -> new RuntimeException("Pizza tidak ditemukan"));
-      
+
       // Get size
       Size size = sizeRepository.findById(itemReq.getSizeId())
           .orElseThrow(() -> new RuntimeException("Size tidak ditemukan"));
-      
+
       // Get crust
       Crust crust = crustRepository.findById(itemReq.getCrustId())
           .orElseThrow(() -> new RuntimeException("Crust tidak ditemukan"));
-      
+
       // Calculate item price
       double basePrice = pizza.getHarga() * size.getPriceMultiplier();
       double itemPrice = basePrice + crust.getAdditionalPrice();
-      
+
       // Add toppings price
       double toppingsPrice = 0.0;
       if (itemReq.getToppingIds() != null && !itemReq.getToppingIds().isEmpty()) {
@@ -87,11 +108,11 @@ public class OrderService {
             .mapToDouble(Topping::getPrice)
             .sum();
       }
-      
+
       double pricePerItem = itemPrice + toppingsPrice;
       double subtotal = pricePerItem * itemReq.getQuantity();
       totalHarga += subtotal;
-      
+
       // Create order item (will be saved after order is saved)
       OrderItem orderItem = new OrderItem();
       orderItem.setOrder(order);
@@ -102,15 +123,15 @@ public class OrderService {
       orderItem.setPricePerItem(pricePerItem);
       orderItem.setSubtotal(subtotal);
       orderItem.setSpecialInstructions(itemReq.getSpecialInstructions());
-      
+
       orderItems.add(orderItem);
     }
-    
+
     order.setTotalHarga(totalHarga);
 
     // Save order first
     Order savedOrder = orderRepository.save(order);
-    
+
     // Save order items
     orderItemRepository.saveAll(orderItems);
 

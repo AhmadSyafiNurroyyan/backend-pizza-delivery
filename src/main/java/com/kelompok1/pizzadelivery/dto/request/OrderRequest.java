@@ -15,7 +15,7 @@ public class OrderRequest {
   private String alamatKirim;
 
   private String catatan;
-  
+
   private String metodeBayar; // Payment method (CASH, BANK_TRANSFER, E_WALLET, etc.)
 
   @NotNull(message = "Items wajib diisi")
