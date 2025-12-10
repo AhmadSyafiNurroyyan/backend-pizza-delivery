@@ -3,6 +3,7 @@ package com.kelompok1.pizzadelivery.service;
 import com.kelompok1.pizzadelivery.dto.request.OrderRequest;
 import com.kelompok1.pizzadelivery.dto.request.PaymentRequest;
 import com.kelompok1.pizzadelivery.dto.response.OrderHistoryResponse;
+import com.kelompok1.pizzadelivery.dto.response.OrderItemResponse;
 import com.kelompok1.pizzadelivery.dto.response.OrderResponse;
 import com.kelompok1.pizzadelivery.entity.*;
 import com.kelompok1.pizzadelivery.enums.OrderStatus;
@@ -211,7 +212,7 @@ public class OrderService {
           // Map order items to response
           List<OrderItemResponse> itemResponses = order.getOrderItems().stream()
               .map(item -> OrderItemResponse.builder()
-                  .id(item.getIdOrderItem())
+                  .id(item.getId())
                   .menuName(item.getMenuName())
                   .sizeName(item.getSizeName())
                   .crustType(item.getCrustName())

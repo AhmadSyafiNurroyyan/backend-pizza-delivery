@@ -98,7 +98,7 @@ public class StaffService {
           List<OrderListResponse.OrderItemDTO> items = order.getOrderItems().stream()
               .map(item -> {
                 OrderListResponse.OrderItemDTO dto = new OrderListResponse.OrderItemDTO();
-                dto.setId(item.getIdOrderItem());
+                dto.setId(item.getId());
 
                 // Use denormalized fields if available
                 String menuName = item.getMenuName();
