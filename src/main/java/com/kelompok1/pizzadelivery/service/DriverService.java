@@ -89,6 +89,7 @@ public class DriverService {
   // ===== METHOD UNTUK UI FLUTTER DRIVER =====
 
   // GET AVAILABLE ORDERS (status SIAP_DIANTAR)
+  @Transactional(readOnly = true)
   public List<OrderListResponse> getAvailableOrders(String outletId) {
     System.out.println("🔍 [DRIVER SERVICE] Fetching available orders, outletId filter: " + outletId);
 
@@ -117,6 +118,21 @@ public class DriverService {
         .toList();
 
     System.out.println("✅ [DRIVER SERVICE] Filtered to " + orders.size() + " orders with status SIAP_DIANTAR");
+
+    // Eagerly load lazy relationships to prevent LazyInitializationException
+    orders.forEach(order -> {
+      // Force Hibernate to initialize lazy-loaded entities
+      if (order.getUser() != null) {
+        order.getUser().getNama(); // 触发加载
+      }
+      if (order.getOrderItems() != null) {
+        order.getOrderItems().forEach(item -> {
+          if (item.getPizza() != null) {
+            item.getPizza().getNamaMenu(); // 触发加载
+          }
+        });
+      }
+    });
 
     return orders.stream()
         .map(this::mapToOrderListResponse)
@@ -191,7 +207,7 @@ public class DriverService {
       OrderListResponse response = new OrderListResponse();
       response.setId(order.getIdPesanan());
       response.setIdPesanan(order.getIdPesanan());
-      
+
       // Null-safe customer name
       String customerName = "Unknown Customer";
       if (order.getUser() != null && order.getUser().getNama() != null) {
@@ -200,7 +216,7 @@ public class DriverService {
       response.setCustomer(customerName);
       response.setCustomerName(customerName);
       response.setNamaPelanggan(customerName);
-      
+
       response.setTotal(order.getTotalHarga());
       response.setTotalAmount(order.getTotalHarga());
       response.setTotalHarga(order.getTotalHarga());
@@ -218,7 +234,7 @@ public class DriverService {
               try {
                 OrderListResponse.OrderItemDTO dto = new OrderListResponse.OrderItemDTO();
                 dto.setId(item.getId());
-                
+
                 // Null-safe pizza data
                 if (item.getPizza() != null) {
                   dto.setMenuName(item.getPizza().getNamaMenu());
@@ -231,14 +247,14 @@ public class DriverService {
                   dto.setImageUrl("https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200");
                   dto.setImage_url("https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200");
                 }
-                
+
                 dto.setQuantity(item.getQuantity());
                 dto.setSize(item.getSize() != null ? item.getSize().getName() : "Medium");
                 dto.setCrustType(item.getCrust() != null ? item.getCrust().getName() : "Regular");
                 dto.setCrust_type(item.getCrust() != null ? item.getCrust().getName() : "Regular");
                 dto.setSpecialNotes(item.getSpecialInstructions());
                 dto.setSpecial_notes(item.getSpecialInstructions());
-                
+
                 return dto;
               } catch (Exception e) {
                 System.err.println("❌ Error mapping order item: " + e.getMessage());
