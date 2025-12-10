@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -186,41 +187,74 @@ public class DriverService {
 
   // HELPER METHOD - Map Order ke OrderListResponse
   private OrderListResponse mapToOrderListResponse(Order order) {
-    OrderListResponse response = new OrderListResponse();
-    response.setId(order.getIdPesanan());
-    response.setIdPesanan(order.getIdPesanan());
-    response.setCustomer(order.getUser().getNama());
-    response.setCustomerName(order.getUser().getNama());
-    response.setNamaPelanggan(order.getUser().getNama());
-    response.setTotal(order.getTotalHarga());
-    response.setTotalAmount(order.getTotalHarga());
-    response.setTotalHarga(order.getTotalHarga());
-    response.setStatus(order.getStatusPesanan().name());
-    response.setStatusPesanan(order.getStatusPesanan().name());
-    response.setPaymentMethod(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "CASH");
-    response.setPaymentType(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "TUNAI");
-    response.setAlamatKirim(order.getAlamatKirim());
+    try {
+      OrderListResponse response = new OrderListResponse();
+      response.setId(order.getIdPesanan());
+      response.setIdPesanan(order.getIdPesanan());
+      
+      // Null-safe customer name
+      String customerName = "Unknown Customer";
+      if (order.getUser() != null && order.getUser().getNama() != null) {
+        customerName = order.getUser().getNama();
+      }
+      response.setCustomer(customerName);
+      response.setCustomerName(customerName);
+      response.setNamaPelanggan(customerName);
+      
+      response.setTotal(order.getTotalHarga());
+      response.setTotalAmount(order.getTotalHarga());
+      response.setTotalHarga(order.getTotalHarga());
+      response.setStatus(order.getStatusPesanan().name());
+      response.setStatusPesanan(order.getStatusPesanan().name());
+      response.setPaymentMethod(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "CASH");
+      response.setPaymentType(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "TUNAI");
+      response.setAlamatKirim(order.getAlamatKirim());
 
-    // Map order items
-    List<OrderListResponse.OrderItemDTO> items = order.getOrderItems().stream()
-        .map(item -> {
-          OrderListResponse.OrderItemDTO dto = new OrderListResponse.OrderItemDTO();
-          dto.setId(item.getId());
-          dto.setMenuName(item.getPizza().getNamaMenu());
-          dto.setMenu_name(item.getPizza().getNamaMenu());
-          dto.setQuantity(item.getQuantity());
-          dto.setSize(item.getSize() != null ? item.getSize().getName() : "Medium");
-          dto.setCrustType(item.getCrust() != null ? item.getCrust().getName() : "Regular");
-          dto.setCrust_type(item.getCrust() != null ? item.getCrust().getName() : "Regular");
-          dto.setSpecialNotes(item.getSpecialInstructions());
-          dto.setSpecial_notes(item.getSpecialInstructions());
-          dto.setImageUrl(item.getPizza().getGambar());
-          dto.setImage_url(item.getPizza().getGambar());
-          return dto;
-        })
-        .toList();
+      // Map order items with null safety
+      List<OrderListResponse.OrderItemDTO> items = new ArrayList<>();
+      if (order.getOrderItems() != null) {
+        items = order.getOrderItems().stream()
+            .map(item -> {
+              try {
+                OrderListResponse.OrderItemDTO dto = new OrderListResponse.OrderItemDTO();
+                dto.setId(item.getId());
+                
+                // Null-safe pizza data
+                if (item.getPizza() != null) {
+                  dto.setMenuName(item.getPizza().getNamaMenu());
+                  dto.setMenu_name(item.getPizza().getNamaMenu());
+                  dto.setImageUrl(item.getPizza().getGambar());
+                  dto.setImage_url(item.getPizza().getGambar());
+                } else {
+                  dto.setMenuName("Unknown Pizza");
+                  dto.setMenu_name("Unknown Pizza");
+                  dto.setImageUrl("https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200");
+                  dto.setImage_url("https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200");
+                }
+                
+                dto.setQuantity(item.getQuantity());
+                dto.setSize(item.getSize() != null ? item.getSize().getName() : "Medium");
+                dto.setCrustType(item.getCrust() != null ? item.getCrust().getName() : "Regular");
+                dto.setCrust_type(item.getCrust() != null ? item.getCrust().getName() : "Regular");
+                dto.setSpecialNotes(item.getSpecialInstructions());
+                dto.setSpecial_notes(item.getSpecialInstructions());
+                
+                return dto;
+              } catch (Exception e) {
+                System.err.println("❌ Error mapping order item: " + e.getMessage());
+                return null;
+              }
+            })
+            .filter(dto -> dto != null)
+            .toList();
+      }
 
-    response.setItems(items);
-    return response;
+      response.setItems(items);
+      return response;
+    } catch (Exception e) {
+      System.err.println("❌ [DRIVER SERVICE] Error mapping order #" + order.getIdPesanan() + ": " + e.getMessage());
+      e.printStackTrace();
+      throw new RuntimeException("Failed to map order: " + e.getMessage(), e);
+    }
   }
 }
