@@ -231,7 +231,7 @@ public class OrderService {
 
           // Check if order has a review
           OrderHistoryResponse.ReviewData reviewData = null;
-          Review review = reviewRepository.findByOrderIdPesanan(order.getIdPesanan()).orElse(null);
+          Review review = reviewRepository.findByOrder_IdPesanan(order.getIdPesanan()).orElse(null);
           if (review != null) {
             reviewData = OrderHistoryResponse.ReviewData.builder()
                 .idUlasan(review.getIdUlasan())
