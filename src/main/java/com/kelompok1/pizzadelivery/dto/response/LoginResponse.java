@@ -14,6 +14,8 @@ public class LoginResponse {
   private String nama;
   private String username; // Untuk staff login
   private String email;
+  private String noHp; // Nomor HP user
+  private String dob; // Tanggal lahir
   private String role;
   private Long outletId; // Untuk staff (tahu outlet mana)
 }

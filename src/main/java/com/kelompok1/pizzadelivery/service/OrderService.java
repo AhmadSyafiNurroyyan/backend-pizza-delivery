@@ -254,9 +254,16 @@ public class OrderService {
       throw new RuntimeException("Anda tidak memiliki akses ke pesanan ini");
     }
 
-    // Check if order can be cancelled (not SIAP_DIANTAR or COMPLETED)
+    // Check if order can be cancelled (only PENDING and DIPROSES allowed)
+    // User can only cancel before SIAP_DIANTAR (when staff marks as ready)
     if (order.getStatusPesanan() == OrderStatus.SIAP_DIANTAR) {
-      throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sudah siap diantar");
+      throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sudah siap saji");
+    }
+    if (order.getStatusPesanan() == OrderStatus.DIKIRIM) {
+      throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sudah diserahkan ke driver");
+    }
+    if (order.getStatusPesanan() == OrderStatus.DALAM_PERJALANAN) {
+      throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sedang dalam perjalanan");
     }
     if (order.getStatusPesanan() == OrderStatus.SELESAI) {
       throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sudah selesai");

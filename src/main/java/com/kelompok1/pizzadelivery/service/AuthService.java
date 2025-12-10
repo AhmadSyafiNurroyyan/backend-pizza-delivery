@@ -44,6 +44,8 @@ public class AuthService {
         .idAkun(user.getIdAkun())
         .nama(user.getNama())
         .email(user.getEmail())
+        .noHp(user.getNoHp())
+        .dob(user.getDob())
         .role(user.getRole().name())
         .build();
   }
@@ -132,6 +134,8 @@ public class AuthService {
         .nama(user.getNama())
         .email(user.getEmail())
         .username(user.getUsername())
+        .noHp(user.getNoHp())
+        .dob(user.getDob())
         .role(user.getRole().name())
         .outletId(user.getOutletId())
         .build();
