@@ -196,6 +196,7 @@ public class OrderService {
         .build();
   }
 
+  @Transactional(readOnly = true)
   public List<OrderHistoryResponse> getOrderHistory(String userEmail) {
     User user = userRepository.findByEmail(userEmail)
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
@@ -203,7 +204,8 @@ public class OrderService {
     System.out
         .println("📜 [ORDER HISTORY] Fetching orders for user: " + user.getNama() + " (ID: " + user.getIdAkun() + ")");
 
-    List<Order> orders = orderRepository.findByUser_IdAkunOrderByTanggalPesanDesc(user.getIdAkun());
+    // Use JOIN FETCH query to eager load orderItems collection
+    List<Order> orders = orderRepository.findByUserIdWithItems(user.getIdAkun());
 
     System.out.println("📜 [ORDER HISTORY] Found " + orders.size() + " orders");
 
