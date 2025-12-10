@@ -30,14 +30,14 @@ public class StaffOrderController {
       System.out.println("🔍 [STAFF DASHBOARD] Getting pending orders for outletId: " + outletId);
       List<OrderListResponse> orders = staffService.getActiveOrdersWithItems(outletId);
       System.out.println("📦 [STAFF DASHBOARD] Found " + orders.size() + " orders");
-      
+
       if (!orders.isEmpty()) {
-        System.out.println("📋 [STAFF DASHBOARD] First order: ID=" + orders.get(0).getId() + 
-                         ", Customer=" + orders.get(0).getCustomer() + 
-                         ", Status=" + orders.get(0).getStatus() +
-                         ", Items=" + (orders.get(0).getItems() != null ? orders.get(0).getItems().size() : 0));
+        System.out.println("📋 [STAFF DASHBOARD] First order: ID=" + orders.get(0).getId() +
+            ", Customer=" + orders.get(0).getCustomer() +
+            ", Status=" + orders.get(0).getStatus() +
+            ", Items=" + (orders.get(0).getItems() != null ? orders.get(0).getItems().size() : 0));
       }
-      
+
       return ResponseEntity.ok(orders);
     } catch (Exception e) {
       System.err.println("❌ [STAFF DASHBOARD] Error: " + e.getMessage());

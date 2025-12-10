@@ -54,8 +54,9 @@ public class OrderService {
   public OrderResponse createOrder(OrderRequest request, String userEmail) {
     System.out.println("🛒 [CREATE ORDER] Starting order creation for user: " + userEmail);
     System.out.println("📍 [CREATE ORDER] Outlet ID: " + request.getIdOutlet());
-    System.out.println("🍕 [CREATE ORDER] Items count: " + (request.getItems() != null ? request.getItems().size() : 0));
-    
+    System.out
+        .println("🍕 [CREATE ORDER] Items count: " + (request.getItems() != null ? request.getItems().size() : 0));
+
     // Get user
     User user = userRepository.findByEmail(userEmail)
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
@@ -144,7 +145,7 @@ public class OrderService {
 
     // Save order first
     Order savedOrder = orderRepository.save(order);
-    
+
     System.out.println("✅ [CREATE ORDER] Order saved with ID: " + savedOrder.getIdPesanan());
     System.out.println("📝 [CREATE ORDER] Order Number: " + savedOrder.getOrderNumber());
     System.out.println("👤 [CREATE ORDER] Customer Name (denormalized): " + savedOrder.getCustomerName());
@@ -152,7 +153,7 @@ public class OrderService {
 
     // Save order items
     orderItemRepository.saveAll(orderItems);
-    
+
     System.out.println("📦 [CREATE ORDER] Saved " + orderItems.size() + " order items");
 
     return OrderResponse.builder()

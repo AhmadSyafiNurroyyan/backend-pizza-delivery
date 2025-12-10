@@ -24,7 +24,7 @@ public class DebugController {
   @GetMapping("/orders")
   public Map<String, Object> debugOrders() {
     Map<String, Object> result = new HashMap<>();
-    
+
     try {
       List<Order> allOrders = orderRepository.findAll();
       result.put("totalOrders", allOrders.size());
@@ -40,7 +40,7 @@ public class DebugController {
         orderInfo.put("createdAt", o.getTanggalPesan());
         return orderInfo;
       }).toList());
-      
+
       // Group by outlet
       Map<Long, Long> ordersByOutlet = new HashMap<>();
       for (Order order : allOrders) {
@@ -48,7 +48,7 @@ public class DebugController {
         ordersByOutlet.put(outletId, ordersByOutlet.getOrDefault(outletId, 0L) + 1);
       }
       result.put("ordersByOutlet", ordersByOutlet);
-      
+
       // Group by status
       Map<String, Long> ordersByStatus = new HashMap<>();
       for (Order order : allOrders) {
@@ -56,12 +56,12 @@ public class DebugController {
         ordersByStatus.put(status, ordersByStatus.getOrDefault(status, 0L) + 1);
       }
       result.put("ordersByStatus", ordersByStatus);
-      
+
     } catch (Exception e) {
       result.put("error", e.getMessage());
       e.printStackTrace();
     }
-    
+
     return result;
   }
 }

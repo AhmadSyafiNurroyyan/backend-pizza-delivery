@@ -387,18 +387,29 @@
 
               if (response.ok) {
                 const userData = await response.json();
-                console.log("Login Sukses:", userData);
+                console.log("✅ Login Sukses - Full Response:", userData);
 
                 // Response structure: { success: true, message: "...", data: {...}, token: "..." }
                 const staffData = userData.data || userData;
+                console.log("📦 Staff Data:", staffData);
+
+                // Try multiple possible field names for outletId
+                const outletIdValue =
+                  staffData.outletId ||
+                  staffData.outlet_id ||
+                  staffData.idOutlet ||
+                  null;
+                console.log("🏪 Detected Outlet ID:", outletIdValue);
 
                 this.staff = {
                   id: staffData.idAkun || staffData.id,
                   name:
                     staffData.nama || staffData.fullName || staffData.username,
-                  outletId: staffData.outletId,
+                  outletId: outletIdValue,
                   loggedIn: true,
                 };
+
+                console.log("💾 Saved Staff Session:", this.staff);
                 localStorage.setItem(
                   "staff_session",
                   JSON.stringify(this.staff)
@@ -429,16 +440,21 @@
           async fetchOrders() {
             if (!this.staff.loggedIn) return;
             // this.isLoading = true; // Optional: Jangan loading full screen saat refresh background
+
+            console.log("🔍 Fetching orders with staff:", this.staff);
+
             try {
               // Tambahkan outletId ke query jika ada
               const url = this.staff.outletId
                 ? `/api/orders/staff/pending?outletId=${this.staff.outletId}`
                 : "/api/orders/staff/pending";
 
+              console.log("📡 Calling API:", url);
+
               const response = await fetch(url);
               if (response.ok) {
                 const data = await response.json();
-                console.log("Data Pesanan:", data); // Debugging
+                console.log("📥 Data Pesanan Diterima:", data); // Debugging
 
                 this.orders = data.map((o) => ({
                   id: o.id || o.idPesanan,
@@ -448,9 +464,16 @@
                   paymentType: o.paymentMethod || "TUNAI",
                   items: o.items || [],
                 }));
+
+                console.log("✅ Parsed Orders:", this.orders);
+              } else {
+                console.error(
+                  "❌ Failed to fetch orders, status:",
+                  response.status
+                );
               }
             } catch (error) {
-              console.error("Fetch Error:", error);
+              console.error("❌ Fetch Error:", error);
             } finally {
               this.isLoading = false;
             }
