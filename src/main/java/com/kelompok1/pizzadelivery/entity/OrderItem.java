@@ -27,13 +27,22 @@ public class OrderItem {
   @JoinColumn(name = "pizza_id", nullable = false)
   private Pizza pizza;
 
+  @Column(name = "menu_name")
+  private String menuName; // Denormalized for staff frontend
+
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "size_id", nullable = false)
   private Size size;
 
+  @Column(name = "size_name", length = 50)
+  private String sizeName; // Denormalized
+
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "crust_id", nullable = false)
   private Crust crust;
+
+  @Column(name = "crust_name", length = 50)
+  private String crustName; // Denormalized
 
   @ManyToMany
   @JoinTable(name = "order_item_toppings", joinColumns = @JoinColumn(name = "order_item_id"), inverseJoinColumns = @JoinColumn(name = "topping_id"))
@@ -47,6 +56,9 @@ public class OrderItem {
 
   @Column(nullable = false)
   private Double subtotal;
+
+  @Column(name = "image_url", length = 500)
+  private String imageUrl; // For staff frontend display
 
   private String specialInstructions; // Catatan khusus untuk item ini
 

@@ -24,7 +24,7 @@ public class Order {
   @Column(name = "id_pesanan")
   private Long idPesanan;
 
-  @Column(unique = true, nullable = false)
+  @Column(unique = true, nullable = false, length = 50)
   private String orderNumber; // Generate unique order number
 
   @ManyToOne(fetch = FetchType.LAZY)
@@ -34,6 +34,9 @@ public class Order {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "id_outlet", nullable = false)
   private Outlet outlet;
+
+  @Column(name = "customer_name")
+  private String customerName; // Denormalized for staff frontend
 
   @Column(name = "alamat_kirim", nullable = false, columnDefinition = "TEXT")
   private String alamatKirim;

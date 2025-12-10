@@ -63,10 +63,11 @@ public class StaffService {
   }
 
   // METHOD UNTUK UI STAFF - Get Active Orders dengan Items Detail
-  public List<OrderListResponse> getActiveOrdersWithItems() {
-    // Ambil semua order yang belum selesai
+  public List<OrderListResponse> getActiveOrdersWithItems(Long outletId) {
+    // Ambil semua order yang belum selesai untuk outlet tertentu
     List<Order> orders = orderRepository.findAll().stream()
-        .filter(o -> o.getStatusPesanan() != OrderStatus.SELESAI
+        .filter(o -> (outletId == null || o.getOutlet().getIdOutlet().equals(outletId))
+            && o.getStatusPesanan() != OrderStatus.SELESAI
             && o.getStatusPesanan() != OrderStatus.DIBATALKAN)
         .toList();
 

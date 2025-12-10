@@ -14,6 +14,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
   List<Order> findByStatusPesananOrderByTanggalPesanAsc(OrderStatus statusPesanan);
 
   List<Order> findByStatusPesanan(OrderStatus statusPesanan);
-  
+
   boolean existsByOrderNumber(String orderNumber);
 }

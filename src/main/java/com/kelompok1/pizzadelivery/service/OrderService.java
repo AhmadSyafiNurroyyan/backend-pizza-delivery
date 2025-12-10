@@ -40,13 +40,13 @@ public class OrderService {
     String datePart = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
     String randomPart = String.format("%05d", new Random().nextInt(100000));
     String orderNumber = "ORD-" + datePart + "-" + randomPart;
-    
+
     // Check if order number exists, regenerate if duplicate
     while (orderRepository.existsByOrderNumber(orderNumber)) {
       randomPart = String.format("%05d", new Random().nextInt(100000));
       orderNumber = "ORD-" + datePart + "-" + randomPart;
     }
-    
+
     return orderNumber;
   }
 
@@ -65,6 +65,7 @@ public class OrderService {
     order.setOrderNumber(generateOrderNumber()); // Generate unique order number
     order.setUser(user);
     order.setOutlet(outlet);
+    order.setCustomerName(user.getNama()); // Denormalized for staff frontend
     order.setAlamatKirim(request.getAlamatKirim());
     order.setCatatan(request.getCatatan());
     order.setStatusPesanan(OrderStatus.PENDING);
@@ -117,12 +118,16 @@ public class OrderService {
       OrderItem orderItem = new OrderItem();
       orderItem.setOrder(order);
       orderItem.setPizza(pizza);
+      orderItem.setMenuName(pizza.getNamaMenu()); // Denormalized
       orderItem.setSize(size);
+      orderItem.setSizeName(size.getName()); // Denormalized
       orderItem.setCrust(crust);
+      orderItem.setCrustName(crust.getName()); // Denormalized
       orderItem.setQuantity(itemReq.getQuantity());
       orderItem.setPricePerItem(pricePerItem);
       orderItem.setSubtotal(subtotal);
       orderItem.setSpecialInstructions(itemReq.getSpecialInstructions());
+      orderItem.setImageUrl(pizza.getGambar()); // Denormalized
 
       orderItems.add(orderItem);
     }
