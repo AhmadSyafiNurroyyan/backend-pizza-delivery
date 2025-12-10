@@ -43,23 +43,33 @@ public class DriverController {
 
   // GET ACTIVE DELIVERIES (status DALAM_PERJALANAN untuk driver ini)
   @GetMapping("/driver/active")
-  public ResponseEntity<List<OrderListResponse>> getActiveDeliveries(@RequestParam Long driverId) {
+  public ResponseEntity<?> getActiveDeliveries(@RequestParam Long driverId) {
     try {
+      System.out.println("🚚 [DRIVER API] Getting active deliveries for driver: " + driverId);
       List<OrderListResponse> orders = driverService.getActiveDeliveries(driverId);
+      System.out.println("📦 [DRIVER API] Found " + orders.size() + " active deliveries");
       return ResponseEntity.ok(orders);
     } catch (Exception e) {
-      return ResponseEntity.badRequest().build();
+      System.err.println("❌ [DRIVER API] Error getting active deliveries: " + e.getMessage());
+      e.printStackTrace();
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Error: " + e.getMessage()));
     }
   }
 
   // GET DELIVERY HISTORY (status SELESAI untuk driver ini)
   @GetMapping("/driver/history")
-  public ResponseEntity<List<OrderListResponse>> getDeliveryHistory(@RequestParam Long driverId) {
+  public ResponseEntity<?> getDeliveryHistory(@RequestParam Long driverId) {
     try {
+      System.out.println("📜 [DRIVER API] Getting delivery history for driver: " + driverId);
       List<OrderListResponse> orders = driverService.getDeliveryHistory(driverId);
+      System.out.println("📦 [DRIVER API] Found " + orders.size() + " completed deliveries");
       return ResponseEntity.ok(orders);
     } catch (Exception e) {
-      return ResponseEntity.badRequest().build();
+      System.err.println("❌ [DRIVER API] Error getting delivery history: " + e.getMessage());
+      e.printStackTrace();
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Error: " + e.getMessage()));
     }
   }
 

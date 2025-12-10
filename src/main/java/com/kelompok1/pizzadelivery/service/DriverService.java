@@ -140,11 +140,30 @@ public class DriverService {
   }
 
   // GET ACTIVE DELIVERIES (status DALAM_PERJALANAN untuk driver tertentu)
+  @Transactional(readOnly = true)
   public List<OrderListResponse> getActiveDeliveries(Long driverId) {
+    System.out.println("🚚 [DRIVER SERVICE] Getting active deliveries for driver: " + driverId);
+
     List<Order> orders = orderRepository.findAll().stream()
         .filter(o -> o.getStatusPesanan() == OrderStatus.DALAM_PERJALANAN)
         .filter(o -> o.getDriver() != null && o.getDriver().getIdAkun().equals(driverId))
         .toList();
+
+    System.out.println("📦 [DRIVER SERVICE] Found " + orders.size() + " active deliveries");
+
+    // Eagerly load lazy relationships
+    orders.forEach(order -> {
+      if (order.getUser() != null) {
+        order.getUser().getNama();
+      }
+      if (order.getOrderItems() != null) {
+        order.getOrderItems().forEach(item -> {
+          if (item.getPizza() != null) {
+            item.getPizza().getNamaMenu();
+          }
+        });
+      }
+    });
 
     return orders.stream()
         .map(this::mapToOrderListResponse)
@@ -152,11 +171,30 @@ public class DriverService {
   }
 
   // GET DELIVERY HISTORY (status SELESAI untuk driver tertentu)
+  @Transactional(readOnly = true)
   public List<OrderListResponse> getDeliveryHistory(Long driverId) {
+    System.out.println("📜 [DRIVER SERVICE] Getting delivery history for driver: " + driverId);
+
     List<Order> orders = orderRepository.findAll().stream()
         .filter(o -> o.getStatusPesanan() == OrderStatus.SELESAI)
         .filter(o -> o.getDriver() != null && o.getDriver().getIdAkun().equals(driverId))
         .toList();
+
+    System.out.println("📦 [DRIVER SERVICE] Found " + orders.size() + " completed deliveries");
+
+    // Eagerly load lazy relationships
+    orders.forEach(order -> {
+      if (order.getUser() != null) {
+        order.getUser().getNama();
+      }
+      if (order.getOrderItems() != null) {
+        order.getOrderItems().forEach(item -> {
+          if (item.getPizza() != null) {
+            item.getPizza().getNamaMenu();
+          }
+        });
+      }
+    });
 
     return orders.stream()
         .map(this::mapToOrderListResponse)
