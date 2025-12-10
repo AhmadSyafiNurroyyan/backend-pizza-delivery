@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,6 +25,10 @@ public class OrderService {
   private final UserRepository userRepository;
   private final OutletRepository outletRepository;
   private final PizzaRepository pizzaRepository;
+  private final SizeRepository sizeRepository;
+  private final CrustRepository crustRepository;
+  private final ToppingRepository toppingRepository;
+  private final OrderItemRepository orderItemRepository;
 
   @Transactional
   public OrderResponse createOrder(OrderRequest request, String userEmail) {
@@ -43,19 +48,71 @@ public class OrderService {
     order.setCatatan(request.getCatatan());
     order.setStatusPesanan(OrderStatus.PENDING);
     order.setTanggalPesan(LocalDateTime.now());
-
-    // Calculate total
-    double totalHarga = 0.0;
-    for (OrderRequest.OrderItemRequest itemReq : request.getItems()) {
-      Pizza pizza = pizzaRepository.findById(itemReq.getIdMenu())
-          .orElseThrow(() -> new RuntimeException("Menu tidak ditemukan"));
-      totalHarga += pizza.getHarga() * itemReq.getJumlah();
+    
+    // Set payment method if provided
+    if (request.getMetodeBayar() != null && !request.getMetodeBayar().isEmpty()) {
+      try {
+        order.setMetodeBayar(PaymentMethod.valueOf(request.getMetodeBayar()));
+      } catch (IllegalArgumentException e) {
+        throw new RuntimeException("Metode bayar tidak valid: " + request.getMetodeBayar());
+      }
     }
+
+    // Calculate total and create order items
+    double totalHarga = 0.0;
+    List<OrderItem> orderItems = new ArrayList<>();
+    
+    for (OrderRequest.OrderItemRequest itemReq : request.getItems()) {
+      // Get pizza
+      Pizza pizza = pizzaRepository.findById(itemReq.getPizzaId())
+          .orElseThrow(() -> new RuntimeException("Pizza tidak ditemukan"));
+      
+      // Get size
+      Size size = sizeRepository.findById(itemReq.getSizeId())
+          .orElseThrow(() -> new RuntimeException("Size tidak ditemukan"));
+      
+      // Get crust
+      Crust crust = crustRepository.findById(itemReq.getCrustId())
+          .orElseThrow(() -> new RuntimeException("Crust tidak ditemukan"));
+      
+      // Calculate item price
+      double basePrice = pizza.getHarga() * size.getPriceMultiplier();
+      double itemPrice = basePrice + crust.getAdditionalPrice();
+      
+      // Add toppings price
+      double toppingsPrice = 0.0;
+      if (itemReq.getToppingIds() != null && !itemReq.getToppingIds().isEmpty()) {
+        List<Topping> toppings = toppingRepository.findByIdIn(itemReq.getToppingIds());
+        toppingsPrice = toppings.stream()
+            .mapToDouble(Topping::getPrice)
+            .sum();
+      }
+      
+      double pricePerItem = itemPrice + toppingsPrice;
+      double subtotal = pricePerItem * itemReq.getQuantity();
+      totalHarga += subtotal;
+      
+      // Create order item (will be saved after order is saved)
+      OrderItem orderItem = new OrderItem();
+      orderItem.setOrder(order);
+      orderItem.setPizza(pizza);
+      orderItem.setSize(size);
+      orderItem.setCrust(crust);
+      orderItem.setQuantity(itemReq.getQuantity());
+      orderItem.setPricePerItem(pricePerItem);
+      orderItem.setSubtotal(subtotal);
+      orderItem.setSpecialInstructions(itemReq.getSpecialInstructions());
+      
+      orderItems.add(orderItem);
+    }
+    
     order.setTotalHarga(totalHarga);
 
+    // Save order first
     Order savedOrder = orderRepository.save(order);
-
-    // Note: OrderItem creation removed - implement if needed with proper repository
+    
+    // Save order items
+    orderItemRepository.saveAll(orderItems);
 
     return OrderResponse.builder()
         .idPesanan(savedOrder.getIdPesanan())
@@ -64,6 +121,7 @@ public class OrderService {
         .alamatKirim(savedOrder.getAlamatKirim())
         .totalHarga(savedOrder.getTotalHarga())
         .statusPesanan(savedOrder.getStatusPesanan().name())
+        .metodeBayar(savedOrder.getMetodeBayar() != null ? savedOrder.getMetodeBayar().name() : null)
         .idOutlet(outlet.getIdOutlet())
         .catatan(savedOrder.getCatatan())
         .build();

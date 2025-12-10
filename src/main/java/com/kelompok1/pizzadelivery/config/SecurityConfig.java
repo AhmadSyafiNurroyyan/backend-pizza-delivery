@@ -60,19 +60,19 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth
             // Public endpoints - untuk guest (tidak perlu login)
             .requestMatchers(
-                "/", 
-                "/index.html", 
-                "/api/register", 
-                "/api/login", 
-                "/api/auth/**", 
+                "/",
+                "/index.html",
+                "/api/register",
+                "/api/login",
+                "/api/auth/**",
                 "/api/menu/**",
                 "/api/categories/**",
                 "/api/outlets",
                 "/api/outlets/**",
-                "/actuator/health", 
+                "/actuator/health",
                 "/health",
-                "/error"
-            ).permitAll()
+                "/error")
+            .permitAll()
             // Static resources (CSS, JS, images, etc.)
             .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js").permitAll()
             // Staff UI endpoints (temporary public untuk testing)

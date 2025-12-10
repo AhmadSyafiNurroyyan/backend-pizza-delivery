@@ -15,16 +15,28 @@ public class OrderRequest {
   private String alamatKirim;
 
   private String catatan;
+  
+  private String metodeBayar; // Payment method (CASH, BANK_TRANSFER, E_WALLET, etc.)
 
   @NotNull(message = "Items wajib diisi")
   private List<OrderItemRequest> items;
 
   @Data
   public static class OrderItemRequest {
-    @NotNull(message = "ID menu wajib diisi")
-    private Long idMenu;
+    @NotNull(message = "Pizza ID wajib diisi")
+    private Long pizzaId;
 
-    @NotNull(message = "Jumlah wajib diisi")
-    private Integer jumlah;
+    @NotNull(message = "Size ID wajib diisi")
+    private Long sizeId;
+
+    @NotNull(message = "Crust ID wajib diisi")
+    private Long crustId;
+
+    @NotNull(message = "Quantity wajib diisi")
+    private Integer quantity;
+
+    private List<Long> toppingIds; // Optional topping IDs
+
+    private String specialInstructions; // Optional special instructions
   }
 }
