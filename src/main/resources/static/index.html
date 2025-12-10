@@ -444,12 +444,15 @@
             console.log("🔍 Fetching orders with staff:", this.staff);
 
             try {
-              // Tambahkan outletId ke query jika ada
-              const url = this.staff.outletId
-                ? `/api/orders/staff/pending?outletId=${this.staff.outletId}`
-                : "/api/orders/staff/pending";
+              // PERBAIKAN: Jika outletId null, fetch semua order
+              // Tambahkan outletId ke query jika ada DAN tidak null
+              const url =
+                this.staff.outletId && this.staff.outletId !== null
+                  ? `/api/orders/staff/pending?outletId=${this.staff.outletId}`
+                  : "/api/orders/staff/pending";
 
               console.log("📡 Calling API:", url);
+              console.log("🏪 Staff outletId:", this.staff.outletId);
 
               const response = await fetch(url);
               if (response.ok) {
