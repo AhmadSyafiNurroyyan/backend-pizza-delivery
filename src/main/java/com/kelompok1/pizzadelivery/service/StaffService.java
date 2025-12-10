@@ -63,6 +63,7 @@ public class StaffService {
   }
 
   // METHOD UNTUK UI STAFF - Get Active Orders dengan Items Detail
+  @Transactional(readOnly = true)
   public List<OrderListResponse> getActiveOrdersWithItems(Long outletId) {
     // Ambil semua order yang belum selesai untuk outlet tertentu
     List<Order> orders = orderRepository.findAll().stream()
@@ -76,9 +77,16 @@ public class StaffService {
           OrderListResponse response = new OrderListResponse();
           response.setId(order.getIdPesanan());
           response.setIdPesanan(order.getIdPesanan());
-          response.setCustomer(order.getUser().getNama());
-          response.setCustomerName(order.getUser().getNama());
-          response.setNamaPelanggan(order.getUser().getNama());
+
+          // Use denormalized customerName if available, fallback to user.getNama()
+          String customerName = order.getCustomerName();
+          if (customerName == null || customerName.isEmpty()) {
+            customerName = order.getUser() != null ? order.getUser().getNama() : "Unknown";
+          }
+
+          response.setCustomer(customerName);
+          response.setCustomerName(customerName);
+          response.setNamaPelanggan(customerName);
           response.setTotal(order.getTotalHarga());
           response.setTotalAmount(order.getTotalHarga());
           response.setTotalHarga(order.getTotalHarga());
@@ -86,21 +94,45 @@ public class StaffService {
           response.setPaymentMethod(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "CASH");
           response.setPaymentType(order.getMetodeBayar() != null ? order.getMetodeBayar().name() : "TUNAI");
 
-          // Map order items
+          // Map order items - use denormalized fields if available
           List<OrderListResponse.OrderItemDTO> items = order.getOrderItems().stream()
               .map(item -> {
                 OrderListResponse.OrderItemDTO dto = new OrderListResponse.OrderItemDTO();
-                dto.setId(item.getId());
-                dto.setMenuName(item.getPizza().getNamaMenu());
-                dto.setMenu_name(item.getPizza().getNamaMenu());
+                dto.setId(item.getIdOrderItem());
+
+                // Use denormalized fields if available
+                String menuName = item.getMenuName();
+                if (menuName == null || menuName.isEmpty()) {
+                  menuName = item.getPizza() != null ? item.getPizza().getNamaMenu() : "Pizza";
+                }
+                dto.setMenuName(menuName);
+                dto.setMenu_name(menuName);
+
                 dto.setQuantity(item.getQuantity());
-                dto.setSize(item.getSize() != null ? item.getSize().getName() : "Medium");
-                dto.setCrustType(item.getCrust() != null ? item.getCrust().getName() : "Regular");
-                dto.setCrust_type(item.getCrust() != null ? item.getCrust().getName() : "Regular");
+
+                String sizeName = item.getSizeName();
+                if (sizeName == null || sizeName.isEmpty()) {
+                  sizeName = item.getSize() != null ? item.getSize().getName() : "Medium";
+                }
+                dto.setSize(sizeName);
+
+                String crustName = item.getCrustName();
+                if (crustName == null || crustName.isEmpty()) {
+                  crustName = item.getCrust() != null ? item.getCrust().getName() : "Regular";
+                }
+                dto.setCrustType(crustName);
+                dto.setCrust_type(crustName);
+
                 dto.setSpecialNotes(item.getSpecialInstructions());
                 dto.setSpecial_notes(item.getSpecialInstructions());
-                dto.setImageUrl(item.getPizza().getGambar());
-                dto.setImage_url(item.getPizza().getGambar());
+
+                String imageUrl = item.getImageUrl();
+                if (imageUrl == null || imageUrl.isEmpty()) {
+                  imageUrl = item.getPizza() != null ? item.getPizza().getGambar() : null;
+                }
+                dto.setImageUrl(imageUrl);
+                dto.setImage_url(imageUrl);
+
                 return dto;
               })
               .toList();

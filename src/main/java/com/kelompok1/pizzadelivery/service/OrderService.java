@@ -199,10 +199,11 @@ public class OrderService {
     User user = userRepository.findByEmail(userEmail)
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
 
-    System.out.println("📜 [ORDER HISTORY] Fetching orders for user: " + user.getNama() + " (ID: " + user.getIdAkun() + ")");
+    System.out
+        .println("📜 [ORDER HISTORY] Fetching orders for user: " + user.getNama() + " (ID: " + user.getIdAkun() + ")");
 
     List<Order> orders = orderRepository.findByUser_IdAkunOrderByTanggalPesanDesc(user.getIdAkun());
-    
+
     System.out.println("📜 [ORDER HISTORY] Found " + orders.size() + " orders");
 
     return orders.stream()
@@ -221,7 +222,8 @@ public class OrderService {
                   .build())
               .collect(Collectors.toList());
 
-          System.out.println("📦 [ORDER HISTORY] Order #" + order.getIdPesanan() + " - " + order.getOrderNumber() + " (" + itemResponses.size() + " items)");
+          System.out.println("📦 [ORDER HISTORY] Order #" + order.getIdPesanan() + " - " + order.getOrderNumber() + " ("
+              + itemResponses.size() + " items)");
 
           return OrderHistoryResponse.builder()
               .idRiwayatPemesanan(order.getIdPesanan()) // Using order ID as history ID

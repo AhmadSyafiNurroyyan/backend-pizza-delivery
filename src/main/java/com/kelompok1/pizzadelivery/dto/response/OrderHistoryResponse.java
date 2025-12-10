@@ -23,4 +23,3 @@ public class OrderHistoryResponse {
   private Boolean opsiUlasan;
   private List<OrderItemResponse> items;
 }
-
