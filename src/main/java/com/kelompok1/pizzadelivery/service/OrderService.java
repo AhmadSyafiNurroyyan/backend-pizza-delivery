@@ -52,13 +52,21 @@ public class OrderService {
 
   @Transactional
   public OrderResponse createOrder(OrderRequest request, String userEmail) {
+    System.out.println("🛒 [CREATE ORDER] Starting order creation for user: " + userEmail);
+    System.out.println("📍 [CREATE ORDER] Outlet ID: " + request.getIdOutlet());
+    System.out.println("🍕 [CREATE ORDER] Items count: " + (request.getItems() != null ? request.getItems().size() : 0));
+    
     // Get user
     User user = userRepository.findByEmail(userEmail)
         .orElseThrow(() -> new RuntimeException("User tidak ditemukan"));
 
+    System.out.println("👤 [CREATE ORDER] User found: " + user.getNama() + " (ID: " + user.getIdAkun() + ")");
+
     // Get outlet
     Outlet outlet = outletRepository.findById(request.getIdOutlet())
         .orElseThrow(() -> new RuntimeException("Outlet tidak ditemukan"));
+
+    System.out.println("🏪 [CREATE ORDER] Outlet found: " + outlet.getNama() + " (ID: " + outlet.getIdOutlet() + ")");
 
     // Create order
     Order order = new Order();
@@ -136,9 +144,16 @@ public class OrderService {
 
     // Save order first
     Order savedOrder = orderRepository.save(order);
+    
+    System.out.println("✅ [CREATE ORDER] Order saved with ID: " + savedOrder.getIdPesanan());
+    System.out.println("📝 [CREATE ORDER] Order Number: " + savedOrder.getOrderNumber());
+    System.out.println("👤 [CREATE ORDER] Customer Name (denormalized): " + savedOrder.getCustomerName());
+    System.out.println("💰 [CREATE ORDER] Total: Rp " + savedOrder.getTotalHarga());
 
     // Save order items
     orderItemRepository.saveAll(orderItems);
+    
+    System.out.println("📦 [CREATE ORDER] Saved " + orderItems.size() + " order items");
 
     return OrderResponse.builder()
         .idPesanan(savedOrder.getIdPesanan())

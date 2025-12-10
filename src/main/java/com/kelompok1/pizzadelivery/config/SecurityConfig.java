@@ -69,6 +69,7 @@ public class SecurityConfig {
                 "/api/categories/**",
                 "/api/outlets",
                 "/api/outlets/**",
+                "/api/debug/**",
                 "/actuator/health",
                 "/health",
                 "/error")
