@@ -67,8 +67,11 @@ public class SecurityConfig {
                 "/api/auth/**", 
                 "/api/menu/**",
                 "/api/categories/**",
+                "/api/outlets",
+                "/api/outlets/**",
                 "/actuator/health", 
-                "/health"
+                "/health",
+                "/error"
             ).permitAll()
             // Static resources (CSS, JS, images, etc.)
             .requestMatchers("/static/**", "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js").permitAll()
@@ -80,7 +83,7 @@ public class SecurityConfig {
             .requestMatchers("/api/orders/**", "/api/me/**", "/api/user/**").hasRole("USER")
             // STAFF endpoints
             .requestMatchers("/api/staff/**").hasRole("STAFF")
-            .anyRequest().authenticated())
+            .anyRequest().permitAll()) // UBAH dari authenticated() ke permitAll() untuk testing
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
