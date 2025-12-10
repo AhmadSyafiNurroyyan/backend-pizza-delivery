@@ -242,4 +242,44 @@ public class OrderService {
         })
         .collect(Collectors.toList());
   }
+
+  @Transactional
+  public OrderResponse cancelOrder(Long orderId, String userEmail, String reason) {
+    // Find order
+    Order order = orderRepository.findById(orderId)
+        .orElseThrow(() -> new RuntimeException("Pesanan tidak ditemukan"));
+
+    // Verify ownership
+    if (!order.getUser().getEmail().equals(userEmail)) {
+      throw new RuntimeException("Anda tidak memiliki akses ke pesanan ini");
+    }
+
+    // Check if order can be cancelled (not SIAP_DIANTAR or COMPLETED)
+    if (order.getStatusPesanan() == OrderStatus.SIAP_DIANTAR) {
+      throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sudah siap diantar");
+    }
+    if (order.getStatusPesanan() == OrderStatus.SELESAI) {
+      throw new IllegalStateException("Pesanan tidak dapat dibatalkan karena sudah selesai");
+    }
+    if (order.getStatusPesanan() == OrderStatus.DIBATALKAN) {
+      throw new IllegalStateException("Pesanan sudah dibatalkan sebelumnya");
+    }
+
+    // Update order status to DIBATALKAN
+    order.setStatusPesanan(OrderStatus.DIBATALKAN);
+    if (reason != null && !reason.isEmpty()) {
+      order.setCatatan(order.getCatatan() + "\n[ALASAN BATAL: " + reason + "]");
+    }
+    Order savedOrder = orderRepository.save(order);
+
+    System.out.println("❌ [CANCEL ORDER] Order #" + orderId + " cancelled by user. Reason: " + reason);
+
+    return OrderResponse.builder()
+        .idPesanan(savedOrder.getIdPesanan())
+        .orderNumber(savedOrder.getOrderNumber())
+        .statusPesanan(savedOrder.getStatusPesanan().name())
+        .tanggalPesan(savedOrder.getTanggalPesan())
+        .totalHarga(savedOrder.getTotalHarga())
+        .build();
+  }
 }

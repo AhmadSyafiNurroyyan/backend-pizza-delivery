@@ -60,4 +60,22 @@ public class CustomerOrderController {
           .body(ApiResponseV2.gagal("Gagal mendapatkan riwayat pesanan: " + e.getMessage()));
     }
   }
+
+  @PostMapping("/orders/{idPesanan}/cancel")
+  public ResponseEntity<ApiResponseV2<OrderResponse>> cancelOrder(
+      @PathVariable Long idPesanan,
+      @RequestParam(required = false) String reason,
+      Authentication authentication) {
+    try {
+      String email = authentication.getName();
+      OrderResponse response = orderService.cancelOrder(idPesanan, email, reason);
+      return ResponseEntity.ok(ApiResponseV2.sukses("Pesanan berhasil dibatalkan", response));
+    } catch (IllegalStateException e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal(e.getMessage()));
+    } catch (Exception e) {
+      return ResponseEntity.badRequest()
+          .body(ApiResponseV2.gagal("Gagal membatalkan pesanan: " + e.getMessage()));
+    }
+  }
 }
