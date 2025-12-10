@@ -88,7 +88,7 @@ public class DriverService {
 
   // ===== METHOD UNTUK UI FLUTTER DRIVER =====
 
-  // GET AVAILABLE ORDERS (status SIAP_DIANTAR)
+  // GET AVAILABLE ORDERS (status DIKIRIM - setelah staff klik SERAHKAN DRIVER)
   @Transactional(readOnly = true)
   public List<OrderListResponse> getAvailableOrders(String outletId) {
     System.out.println("🔍 [DRIVER SERVICE] Fetching available orders, outletId filter: " + outletId);
@@ -98,10 +98,10 @@ public class DriverService {
 
     List<Order> orders = allOrders.stream()
         .filter(o -> {
-          boolean isSiapDiantar = o.getStatusPesanan() == OrderStatus.SIAP_DIANTAR;
-          System.out.println("   Order #" + o.getIdPesanan() + " status: " + o.getStatusPesanan() + " -> SIAP_DIANTAR: "
-              + isSiapDiantar);
-          return isSiapDiantar;
+          boolean isDikirim = o.getStatusPesanan() == OrderStatus.DIKIRIM;
+          System.out.println("   Order #" + o.getIdPesanan() + " status: " + o.getStatusPesanan() + " -> DIKIRIM: "
+              + isDikirim);
+          return isDikirim;
         })
         .filter(o -> {
           if (outletId == null)
@@ -117,7 +117,7 @@ public class DriverService {
         })
         .toList();
 
-    System.out.println("✅ [DRIVER SERVICE] Filtered to " + orders.size() + " orders with status SIAP_DIANTAR");
+    System.out.println("✅ [DRIVER SERVICE] Filtered to " + orders.size() + " orders with status DIKIRIM");
 
     // Eagerly load lazy relationships to prevent LazyInitializationException
     orders.forEach(order -> {

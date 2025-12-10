@@ -518,7 +518,7 @@
             const map = {
               PENDING: "DIPROSES",
               DIPROSES: "SIAP_DIANTAR",
-              SIAP_DIANTAR: "COMPLETED",
+              SIAP_DIANTAR: "DIKIRIM", // Button "SERAHKAN DRIVER" → Status DIKIRIM
             };
             return map[currentStatus];
           },
@@ -528,6 +528,7 @@
               PENDING: "bg-orange-100 text-orange-700",
               DIPROSES: "bg-blue-100 text-blue-700",
               SIAP_DIANTAR: "bg-green-100 text-green-700",
+              DIKIRIM: "bg-purple-100 text-purple-700",
             };
             return classes[status] || "bg-gray-100 text-gray-600";
           },
@@ -555,6 +556,7 @@
               PENDING: "Menunggu",
               DIPROSES: "Dimasak",
               SIAP_DIANTAR: "Siap Saji",
+              DIKIRIM: "Diserahkan",
             };
             return labels[status] || status;
           },
