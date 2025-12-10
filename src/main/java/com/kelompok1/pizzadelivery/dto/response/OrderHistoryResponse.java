@@ -22,4 +22,16 @@ public class OrderHistoryResponse {
   private String statusPesanan;
   private Boolean opsiUlasan;
   private List<OrderItemResponse> items;
+  private ReviewData ulasan; // Review data if exists
+
+  @Data
+  @Builder
+  @NoArgsConstructor
+  @AllArgsConstructor
+  public static class ReviewData {
+    private Long idUlasan;
+    private Integer rating;
+    private String komentar;
+    private LocalDateTime tanggalUlasan;
+  }
 }

@@ -32,6 +32,7 @@ public class OrderService {
   private final CrustRepository crustRepository;
   private final ToppingRepository toppingRepository;
   private final OrderItemRepository orderItemRepository;
+  private final ReviewRepository reviewRepository;
 
   /**
    * Generate unique order number format: ORD-YYYYMMDD-XXXXX
@@ -228,6 +229,20 @@ public class OrderService {
           System.out.println("📦 [ORDER HISTORY] Order #" + order.getIdPesanan() + " - " + order.getOrderNumber() + " ("
               + itemResponses.size() + " items)");
 
+          // Check if order has a review
+          OrderHistoryResponse.ReviewData reviewData = null;
+          Review review = reviewRepository.findByOrderIdPesanan(order.getIdPesanan()).orElse(null);
+          if (review != null) {
+            reviewData = OrderHistoryResponse.ReviewData.builder()
+                .idUlasan(review.getIdUlasan())
+                .rating(review.getRating())
+                .komentar(review.getKomentar())
+                .tanggalUlasan(review.getTanggalUlasan())
+                .build();
+            System.out.println(
+                "⭐ [ORDER HISTORY] Order #" + order.getIdPesanan() + " has review: " + review.getRating() + " stars");
+          }
+
           return OrderHistoryResponse.builder()
               .idRiwayatPemesanan(order.getIdPesanan()) // Using order ID as history ID
               .idPesanan(order.getIdPesanan())
@@ -238,6 +253,7 @@ public class OrderService {
               .statusPesanan(order.getStatusPesanan().name())
               .opsiUlasan(order.getOpsiUlasan() != null ? order.getOpsiUlasan() : false)
               .items(itemResponses)
+              .ulasan(reviewData)
               .build();
         })
         .collect(Collectors.toList());
